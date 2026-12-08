@@ -1,0 +1,40 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+namespace Backend.Models;
+
+[Table("BloodRequest")]
+public partial class BloodRequest
+{
+    [Key]
+    public int BloodRequestId { get; set; }
+
+    public int BloodType { get; set; }
+
+    public int Quantity { get; set; }
+
+    public DateOnly? RequestDate { get; set; }
+
+    [StringLength(25)]
+    [Unicode(false)]
+    public string? RequestStatus { get; set; }
+
+    [Column("patientId")]
+    public int PatientId { get; set; }
+
+    public int HospitalId { get; set; }
+
+    [ForeignKey("HospitalId")]
+    [InverseProperty("BloodRequests")]
+    public virtual Hospital Hospital { get; set; } = null!;
+
+    [ForeignKey("PatientId")]
+    [InverseProperty("BloodRequests")]
+    public virtual Patient Patient { get; set; } = null!;
+
+    [InverseProperty("BloodRequest")]
+    public virtual ICollection<RequestDonation> RequestDonations { get; set; } = new List<RequestDonation>();
+}

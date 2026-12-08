@@ -1,0 +1,16 @@
+# Visual Studio
+.vs/
+**/.vs/
+
+# Build files
+bin/
+obj/
+**/bin/
+**/obj/
+
+# User settings
+*.user
+*.suo
+
+# Environment files
+.env
