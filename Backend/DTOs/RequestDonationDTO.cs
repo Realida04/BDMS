@@ -2,5 +2,6 @@
 {
     public class RequestDonationDTO
     {
+        public int Quantity { get; set; }
     }
 }
