@@ -1,6 +1,23 @@
-﻿namespace Backend
-{
-    public class _
-    {
-    }
-}
+﻿# Build folders
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# NuGet
+packages/
+
+# Environment and secrets
+.env
+appsettings.Local.json
+
+
+**/.vs/
+**/bin/
+**/obj/
+*.user
+
+

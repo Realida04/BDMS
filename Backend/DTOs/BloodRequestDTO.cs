@@ -1,6 +1,6 @@
 ﻿namespace Backend.DTOs
 {
-    public class BloodRequest
+    public class BloodRequestDTO
     {
     }
 }

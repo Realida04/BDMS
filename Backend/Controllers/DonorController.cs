@@ -2,7 +2,7 @@
 
 namespace Backend.Controllers
 {
-    public class Donor : Controller
+    public class DonorController : Controller
     {
         public IActionResult Index()
         {

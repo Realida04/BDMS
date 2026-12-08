@@ -2,7 +2,7 @@
 
 namespace Backend.Controllers
 {
-    public class Hospital : Controller
+    public class HospitalController : Controller
     {
         public IActionResult Index()
         {

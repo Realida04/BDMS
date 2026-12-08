@@ -1,6 +1,6 @@
 ﻿namespace Backend.Repositories.Generic
 {
-    public class DonorGenericR
+    public class GenericRepository
     {
     }
 }
