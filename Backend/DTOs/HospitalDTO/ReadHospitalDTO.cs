@@ -1,7 +1,9 @@
-﻿namespace Backend.DTOs
+﻿namespace Backend.DTOs.HospitalDTO
 {
-    public class HospitalDTO
+    public class ReadHospitalDTO
+
     {
+        public int DonorId { get; set; }
         public string Name { get; set; } = null!;
         public string Address { get; set; } = null!;
         public string PhoneNumber { get; set; } = null!;

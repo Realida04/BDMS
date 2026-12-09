@@ -12,7 +12,7 @@ public partial class RequestDonation
     [Key]
     public int RequestDonationId { get; set; }
 
-    public int Quantity { get; set; }
+    public string Quantity { get; set; }
 
     public int BloodRequestId { get; set; }
 

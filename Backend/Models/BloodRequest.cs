@@ -12,9 +12,9 @@ public partial class BloodRequest
     [Key]
     public int BloodRequestId { get; set; }
 
-    public int BloodType { get; set; }
+    public string BloodType { get; set; }
 
-    public int Quantity { get; set; }
+    public string Quantity { get; set; }
 
     public DateOnly? RequestDate { get; set; }
 
