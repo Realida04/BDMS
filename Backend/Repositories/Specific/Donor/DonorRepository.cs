@@ -18,11 +18,11 @@ namespace Backend.Repositories.Specific
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<Donor>> GetByLastDonationDateAsync(DateOnly lastDonationDate)
-        {
-            return await _context.Donors.Where(d=>d.LastDonationDate == lastDonationDate)
-                .ToListAsync();
-        }
+        //public async Task<IEnumerable<Donor>> GetByLastDonationDateAsync(DateOnly lastDonationDate)
+        //{
+        //    return await _context.Donors.Where(d=>d.LastDonationDate == lastDonationDate)
+        //        .ToListAsync();
+        //}
         public async Task<IEnumerable<Donor>> GetByEmailAsync(string email)
         {
             return await _context.Donors.Where(d => d.Email == email)

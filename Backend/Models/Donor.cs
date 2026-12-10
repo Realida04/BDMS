@@ -31,5 +31,5 @@ public partial class Donor
 
     [InverseProperty("Donor")]
     public virtual ICollection<Donation> Donations { get; set; } = new List<Donation>();
-    public DateOnly LastDonationDate { get; internal set; }
+    //public DateOnly LastDonationDate { get; internal set; }
 }

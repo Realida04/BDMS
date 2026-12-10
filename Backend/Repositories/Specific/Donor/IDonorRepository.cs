@@ -7,7 +7,7 @@ namespace Backend.Repositories.Specific
     {
         Task<IEnumerable<Donor>> GetByBloodTypeAsync(string bloodType);
 
-        Task<IEnumerable<Donor>> GetByLastDonationDateAsync(DateOnly lastDonationDate);
+        
    
         Task<IEnumerable<Donor>> GetByEmailAsync(string email);
 

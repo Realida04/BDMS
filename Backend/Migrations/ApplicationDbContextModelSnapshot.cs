@@ -205,8 +205,8 @@ namespace Backend.Migrations
                     b.Property<int>("RequestDonationId")
                         .HasColumnType("int");
 
-                    b.Property<int>("BloodRequestId")
-                        .HasColumnType("int");
+                    //b.Property<int>("BloodRequestId")
+                    //    .HasColumnType("int");
 
                     b.Property<int>("DonationId")
                         .HasColumnType("int");

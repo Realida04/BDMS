@@ -11,9 +11,9 @@ namespace Backend.Repositories.Specific
         {
             _context = context;
         }
-        public async Task<IEnumerable<RequestDonation>> GetByRequestIdAsync(int requestId)
+        public async Task<IEnumerable<RequestDonation>> GetByRequestDonationIdAsync(int requestDonationId)
         {
-            return await _context.RequestDonations.Where(r=>r.BloodRequestId == requestId).ToListAsync();
+            return await _context.RequestDonations.Where(r => r.RequestDonationId == requestDonationId).ToListAsync();
         }
         public async Task<IEnumerable<RequestDonation>> GetByDonorIdAsync(int donorId)
         {

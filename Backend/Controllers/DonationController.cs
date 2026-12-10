@@ -6,10 +6,10 @@ namespace Backend.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DonationControllercs : ControllerBase
+    public class DonationController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        public DonationControllercs(ApplicationDbContext context)
+        public DonationController(ApplicationDbContext context)
         {
             _context = context;
         }

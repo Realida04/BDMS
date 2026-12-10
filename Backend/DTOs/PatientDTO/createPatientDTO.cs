@@ -1,6 +1,6 @@
 ﻿namespace Backend.DTOs.PatientDTO
 {
-    public class createPatientDTO
+    public class CreatePatientDTO
     {
         public int PatientId { get; set; }
         public string Name { get; set; } = null!;
