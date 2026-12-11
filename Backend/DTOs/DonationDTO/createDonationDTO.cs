@@ -1,6 +1,6 @@
 ﻿namespace Backend.DTOs.DonationDTO
 {
-    public class createDonationDTO
+    public class CreateDonationDTO
     {
         public int DonationId { get; set; }
         public string BloodType { get; set; } = null!;
