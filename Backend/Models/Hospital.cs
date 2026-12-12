@@ -10,6 +10,7 @@ namespace Backend.Models;
 public partial class Hospital
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int HospitalId { get; set; }
 
     [StringLength(1)]

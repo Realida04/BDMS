@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class ChangeBloodTypeToString : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,12 +15,12 @@ namespace Backend.Migrations
                 name: "Donor",
                 columns: table => new
                 {
-                    DonorId = table.Column<int>(type: "int", nullable: false),
+                    DonorId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
                     Email = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
                     phoneNumber = table.Column<string>(type: "varchar(25)", unicode: false, maxLength: 25, nullable: false),
-                    BloodType = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: false),
-                    LastDonationDate = table.Column<DateOnly>(type: "date", nullable: false)
+                    BloodType = table.Column<string>(type: "varchar(10)", unicode: false, maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -31,7 +31,8 @@ namespace Backend.Migrations
                 name: "Hospital",
                 columns: table => new
                 {
-                    HospitalId = table.Column<int>(type: "int", nullable: false),
+                    HospitalId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "varchar(1)", unicode: false, maxLength: 1, nullable: false),
                     Address = table.Column<string>(type: "varchar(1)", unicode: false, maxLength: 1, nullable: false),
                     PhoneNumber = table.Column<string>(type: "varchar(30)", unicode: false, maxLength: 30, nullable: false)
@@ -45,7 +46,8 @@ namespace Backend.Migrations
                 name: "Patient",
                 columns: table => new
                 {
-                    patientId = table.Column<int>(type: "int", nullable: false),
+                    patientId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
                     Email = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
                     PhoneNumber = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
@@ -60,7 +62,8 @@ namespace Backend.Migrations
                 name: "Donation",
                 columns: table => new
                 {
-                    DonationId = table.Column<int>(type: "int", nullable: false),
+                    DonationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     BloodType = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
                     DonationDate = table.Column<DateOnly>(type: "date", nullable: true),
                     Quantity = table.Column<string>(type: "varchar(255)", unicode: false, maxLength: 255, nullable: false),
@@ -86,7 +89,8 @@ namespace Backend.Migrations
                 name: "BloodRequest",
                 columns: table => new
                 {
-                    BloodRequestId = table.Column<int>(type: "int", nullable: false),
+                    BloodRequestId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
                     BloodType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Quantity = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     RequestDate = table.Column<DateOnly>(type: "date", nullable: true),
@@ -113,8 +117,9 @@ namespace Backend.Migrations
                 name: "RequestDonation",
                 columns: table => new
                 {
-                    RequestDonationId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    RequestDonationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Quantity = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     BloodRequestId = table.Column<int>(type: "int", nullable: false),
                     DonationId = table.Column<int>(type: "int", nullable: false)
                 },

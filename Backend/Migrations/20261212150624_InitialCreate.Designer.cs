@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Backend.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261209171738_ChangeQuantityToString")]
-    partial class ChangeQuantityToString
+    [Migration("20261212150624_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,7 +28,10 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.BloodRequest", b =>
                 {
                     b.Property<int>("BloodRequestId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BloodRequestId"));
 
                     b.Property<string>("BloodType")
                         .IsRequired()
@@ -66,7 +69,10 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Donation", b =>
                 {
                     b.Property<int>("DonationId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DonationId"));
 
                     b.Property<string>("BloodType")
                         .IsRequired()
@@ -102,7 +108,10 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Donor", b =>
                 {
                     b.Property<int>("DonorId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DonorId"));
 
                     b.Property<string>("BloodType")
                         .IsRequired()
@@ -115,9 +124,6 @@ namespace Backend.Migrations
                         .HasMaxLength(255)
                         .IsUnicode(false)
                         .HasColumnType("varchar(255)");
-
-                    b.Property<DateOnly>("LastDonationDate")
-                        .HasColumnType("date");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -141,7 +147,10 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Hospital", b =>
                 {
                     b.Property<int>("HospitalId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HospitalId"));
 
                     b.Property<string>("Address")
                         .IsRequired()
@@ -170,8 +179,11 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Patient", b =>
                 {
                     b.Property<int>("PatientId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasColumnName("patientId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PatientId"));
 
                     b.Property<string>("BloodType")
                         .IsRequired()
@@ -206,7 +218,10 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.RequestDonation", b =>
                 {
                     b.Property<int>("RequestDonationId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestDonationId"));
 
                     b.Property<int>("BloodRequestId")
                         .HasColumnType("int");
@@ -214,8 +229,9 @@ namespace Backend.Migrations
                     b.Property<int>("DonationId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                    b.Property<string>("Quantity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("RequestDonationId")
                         .HasName("RequestDonation_PK");

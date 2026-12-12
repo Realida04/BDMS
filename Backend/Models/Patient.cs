@@ -11,6 +11,7 @@ public partial class Patient
 {
     [Key]
     [Column("patientId")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int PatientId { get; set; }
 
     [StringLength(255)]

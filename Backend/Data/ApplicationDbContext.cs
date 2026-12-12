@@ -38,7 +38,7 @@ public partial class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.BloodRequestId).HasName("BloodRequest_PK");
 
-            entity.Property(e => e.BloodRequestId).ValueGeneratedNever();
+            entity.Property(e => e.BloodRequestId).UseIdentityColumn();
 
             entity.HasOne(d => d.Hospital).WithMany(p => p.BloodRequests)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -53,7 +53,7 @@ public partial class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.DonationId).HasName("Donation_PK");
 
-            entity.Property(e => e.DonationId).ValueGeneratedNever();
+            entity.Property(e => e.DonationId).UseIdentityColumn();
 
             entity.HasOne(d => d.Donor).WithMany(p => p.Donations)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -68,28 +68,28 @@ public partial class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.DonorId).HasName("Donor_PK");
 
-            entity.Property(e => e.DonorId).ValueGeneratedNever();
+            entity.Property(e => e.DonorId).UseIdentityColumn();
         });
 
         modelBuilder.Entity<Hospital>(entity =>
         {
             entity.HasKey(e => e.HospitalId).HasName("Hospital_PK");
 
-            entity.Property(e => e.HospitalId).ValueGeneratedNever();
+            entity.Property(e => e.HospitalId).UseIdentityColumn();
         });
 
         modelBuilder.Entity<Patient>(entity =>
         {
             entity.HasKey(e => e.PatientId).HasName("Patient_PK");
 
-            entity.Property(e => e.PatientId).ValueGeneratedNever();
+            entity.Property(e => e.PatientId).UseIdentityColumn();
         });
 
         modelBuilder.Entity<RequestDonation>(entity =>
         {
             entity.HasKey(e => e.RequestDonationId).HasName("RequestDonation_PK");
 
-            entity.Property(e => e.RequestDonationId).ValueGeneratedNever();
+            entity.Property(e => e.RequestDonationId).UseIdentityColumn();
 
             entity.HasOne(d => d.BloodRequest).WithMany(p => p.RequestDonations)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -102,6 +102,6 @@ public partial class ApplicationDbContext : DbContext
 
         OnModelCreatingPartial(modelBuilder);
     }
-
+        
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

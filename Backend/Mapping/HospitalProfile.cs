@@ -9,6 +9,7 @@ namespace Backend.Mapping
         public HospitalProfile()
         {
             CreateMap<Hospital, ReadHospitalDTO>();
+            CreateMap<Hospital, UpdateHospitalDTO>();
             CreateMap<CreateHospitalDTO, Hospital>();
             CreateMap<UpdateHospitalDTO, Hospital>();
         }

@@ -10,6 +10,7 @@ namespace Backend.Models;
 public partial class BloodRequest
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int BloodRequestId { get; set; }
 
     public string BloodType { get; set; }

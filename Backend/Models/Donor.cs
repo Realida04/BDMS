@@ -10,6 +10,7 @@ namespace Backend.Models;
 public partial class Donor
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int DonorId { get; set; }
 
     [StringLength(255)]

@@ -44,17 +44,23 @@ namespace Backend.Controllers
 
         //POST: api/Hospital
         [HttpPost]
-        public async Task<IActionResult> CreateHospitals(CreateHospitalDTO createHospitalDTO)
+        
+        public async Task<IActionResult> CreateHospital(
+    CreateHospitalDTO createHospitalDTO)
         {
             var hospital = _mapper.Map<Hospital>(createHospitalDTO);
+
             _context.Hospitals.Add(hospital);
+
             await _context.SaveChangesAsync();
 
-            var hospitalDto = _mapper.Map<ReadHospitalDTO>(hospital);
-            return Ok(hospitalDto);
-            
-   
-            
+            var resultDTO = _mapper.Map<ReadHospitalDTO>(hospital);
+
+            return CreatedAtAction(
+                nameof(GetHospital),
+                new { id = hospital.HospitalId },
+                resultDTO
+            );
         }
 
         //PUT: api/Hospital/{id}

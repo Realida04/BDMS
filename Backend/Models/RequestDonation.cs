@@ -10,6 +10,7 @@ namespace Backend.Models;
 public partial class RequestDonation
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int RequestDonationId { get; set; }
 
     public string Quantity { get; set; }
