@@ -46,6 +46,7 @@ namespace Backend.Controllers
         {
             var donation = _mapper.Map<Donation>(createDonationDTO);
             _context.Donations.Add(donation);
+            await _context.SaveChangesAsync();
             var donationDto = _mapper.Map<ReadDonationDTO>(donation);
             return CreatedAtAction(nameof(GetDonation),
                 new { id = donation.DonationId },
