@@ -1,4 +1,5 @@
-﻿using Backend.Data;
+﻿using AutoMapper;
+using Backend.Data;
 using Backend.DTOs.RequestDonationDTO;
 using Backend.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -12,24 +13,21 @@ namespace Backend.Controllers
 
     {
         private readonly ApplicationDbContext _context;
-        public RequestDonationController(ApplicationDbContext context)
+        private readonly IMapper _mapper;
+        public RequestDonationController(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         //GET: api/RequestDonation
         [HttpGet]
         public async Task<IActionResult> GetRequestDonations()
         {
-            var requestDonations = await _context.RequestDonations
-                .Select(r => new ReadRequestDonationDTO
-                {
-                    RequestDonationId = r.RequestDonationId,
-                    Quantity = r.Quantity,
+            var requestDonation = await _context.RequestDonations.ToListAsync();
+            var requestDonationDto = _mapper.Map<List<ReadRequestDonationDTO>>(requestDonation);
+            return Ok(requestDonationDto);
 
-                })
-                .ToListAsync();
-            return Ok(requestDonations);
 
         }
 
@@ -37,42 +35,28 @@ namespace Backend.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetRequestDonation(int id)
         {
-            var requestDonation = await _context.RequestDonations
-                .Where(r => r.RequestDonationId==id)
-                .Select(r => new ReadRequestDonationDTO
-                {
-                  
-                    Quantity = r.Quantity,
-                })
-                .FirstOrDefaultAsync();
-            if (requestDonation==null)
+            var requestDonation = await _context.RequestDonations.FirstOrDefaultAsync(r => r.RequestDonationId == id);
+            if (requestDonation == null)
                 return NotFound();
 
-            return Ok(requestDonation);
+            var requestDonationDto = _mapper.Map<ReadRequestDonationDTO>(requestDonation);
+            return Ok(requestDonationDto);
+               
         }
 
         //POST: api/RequestDonation
         [HttpPost]
         public async Task<IActionResult> CreateRequestDonation( CreateRequestDonationDTO createRequestDonationDTO)
         {
-            var requestDonation = new RequestDonation
-            {
-                BloodRequestId= createRequestDonationDTO.BloodRequestId,
-                DonationId = createRequestDonationDTO.DonationId,
-                Quantity = createRequestDonationDTO.Quantity,
-            };
-
-            
+            var requestDonation = _mapper.Map<RequestDonation>(createRequestDonationDTO);
             _context.RequestDonations.Add(requestDonation);
-            if (requestDonation == null)
-            {
-                return BadRequest(
-                    $"BloodRequest ID {createRequestDonationDTO.BloodRequestId} does not exist."
-                );
-            }
             await _context.SaveChangesAsync();
-
-            return Ok(requestDonation);
+            var requestDonationDto = _mapper.Map<ReadRequestDonationDTO>(requestDonation);
+            return CreatedAtAction(
+                nameof(GetRequestDonation),
+                new { id = requestDonation.RequestDonationId },
+                requestDonationDto
+            );
         }
 
 
@@ -80,13 +64,14 @@ namespace Backend.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateRequestDonation(int id, UpdateRequestDonationDTO updateRequestDonationDTO)
         {
-            var existingRequestDonation = await _context.RequestDonations.FindAsync(id);
-            if (existingRequestDonation == null)
+            var requestDonation = await _context.RequestDonations.FindAsync(id);
+            if (requestDonation == null)
                 return NotFound();
 
-            existingRequestDonation.Quantity = updateRequestDonationDTO.Quantity;
+            _mapper.Map(updateRequestDonationDTO, requestDonation);
             await _context.SaveChangesAsync();
-            return Ok(existingRequestDonation);
+            var requestDonationDto = _mapper.Map<UpdateRequestDonationDTO>(requestDonation);
+            return Ok(requestDonationDto);
 
         }
 

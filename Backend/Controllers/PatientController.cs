@@ -3,6 +3,7 @@ using Backend.Models;
 using Backend.DTOs.PatientDTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using AutoMapper;
 
 
 namespace Backend.Controllers
@@ -12,78 +13,62 @@ namespace Backend.Controllers
     public class PatientController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-            public PatientController(ApplicationDbContext context)
+        private readonly IMapper _mapper;
+            public PatientController(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         //GET: api/patient
         [HttpGet]
         public async Task<IActionResult> GetPatient()
         {
-            var patient = await _context.Patients
-                .Select(p => new ReadPatientDTO
-                {
-                    PatientId = p.PatientId,
-                    Name = p.Name,
-                    Email = p.Email,
-                    BloodType = p.BloodType
-                })
-                .ToListAsync();
-            return Ok(patient);
+            var patient = await _context.Patients.ToListAsync();
+            var patientDto = _mapper.Map<List<ReadPatientDTO>>(patient);
+            return Ok(patientDto);
+                
         }
 
         //GET: api/patient/{id}
         [HttpGet("{id}")]
         public async Task<IActionResult>Getpatient(int id)
         {
-            var patient = await _context.Patients
-                .Where(p => p.PatientId == id)
-                .Select(p => new ReadPatientDTO
-                {
-                    PatientId = p.PatientId,
-                    Name = p.Name,
-                    Email = p.Email,
-                    BloodType = p.BloodType
-                })
-                .FirstOrDefaultAsync();
-            if(patient == null)
-                return NotFound();
+            var patient = await _context.Patients.FirstOrDefaultAsync(p => p.PatientId== id);
 
-            return Ok(patient);
+            if (patient == null)
+                return NotFound();
+            var patientDto = _mapper.Map<ReadPatientDTO>(patient);
+            return Ok(patientDto);
+
+                
         }
 
         //POST: api/patient
         [HttpPost]
         public async Task<IActionResult> CreatePatients(CreatePatientDTO createPatientDTO)
         {
-            var patient = new Patient
-            {
-                Name = createPatientDTO.Name,
-                Email = createPatientDTO.Email,
-                PhoneNumber = createPatientDTO.PhoneNumber,
-                BloodType = createPatientDTO.BloodType
-            };
+            var patient = _mapper.Map<Patient>(createPatientDTO);
             _context.Patients.Add(patient);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(Getpatient), new { id = patient.PatientId }, patient);
+            var patientDto = _mapper.Map<ReadPatientDTO>(patient);
+            
+            return CreatedAtAction(nameof(Getpatient), new { id = patient.PatientId }, patientDto);
         }
 
         //PUT: api/patient/{id}
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePatient(int id, UpdatePatientDTO updatePatientDTO)
         {
-            var existingPatient = await _context.Patients.FindAsync(id);
-            if (existingPatient == null)
+            var patient = await _context.Patients.FindAsync(id);
+            if (patient == null)
                 return NotFound();
 
-            existingPatient.Name = updatePatientDTO.Name;
-            existingPatient.Email = updatePatientDTO.Email;
-            existingPatient.PhoneNumber = updatePatientDTO.PhoneNumber;
-            existingPatient.BloodType = updatePatientDTO.BloodType;
-
+            _mapper.Map(updatePatientDTO, patient);
             await _context.SaveChangesAsync();
-            return NoContent();
+            var patientDto = _mapper.Map<UpdatePatientDTO>(patient);
+            return Ok(patientDto);
+
         }
 
         //DELETE: api/patient/{id}

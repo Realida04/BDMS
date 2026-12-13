@@ -9,6 +9,7 @@ namespace Backend.Mapping
         public BloodRequestProfile()
         {
             CreateMap<BloodRequest, ReadBloodRequestDTO>();
+            CreateMap<BloodRequest, UpdateBloodRequestDTO>();
             CreateMap<CreateBloodRequestDTO, BloodRequest>();
             CreateMap<UpdateBloodRequestDTO, BloodRequest>();
         }

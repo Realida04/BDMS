@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Backend.Models;
+﻿using AutoMapper;
 using Backend.Data;
+using Backend.DTOs.Donation;
+using Backend.DTOs.DonationDTO;
+using Backend.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 namespace Backend.Controllers
 {
     [Route("api/[controller]")]
@@ -9,9 +12,11 @@ namespace Backend.Controllers
     public class DonationController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        public DonationController(ApplicationDbContext context)
+        private readonly IMapper _mapper;
+        public DonationController(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         //GET: api/Donation
@@ -19,7 +24,8 @@ namespace Backend.Controllers
         public async Task<IActionResult> GetDonation()
         {
             var donations = await _context.Donations.ToListAsync();
-            return Ok(donations);
+            var donationDto = _mapper.Map<List<ReadDonationDTO>>(donations);
+            return Ok(donationDto);
 
         }
 
@@ -27,36 +33,37 @@ namespace Backend.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult>GetDonation(int id)
         {
-            var donation = await _context.Donations.FindAsync(id);
+            var donation = await _context.Donations.FirstOrDefaultAsync(d=>d.DonationId == id);
             if (donation == null)
                 return NotFound();
-            return Ok(donation);
+            var donationDto = _mapper.Map<ReadDonationDTO>(donation);
+            return Ok(donationDto);
         }
 
         //POST: api/Donation
         [HttpPost]
-        public async Task<IActionResult>CreateDonation(Donation donation)
+        public async Task<IActionResult>CreateDonation(CreateDonationDTO createDonationDTO)
         {
+            var donation = _mapper.Map<Donation>(createDonationDTO);
             _context.Donations.Add(donation);
-            await _context.SaveChangesAsync();
+            var donationDto = _mapper.Map<ReadDonationDTO>(donation);
             return CreatedAtAction(nameof(GetDonation),
                 new { id = donation.DonationId },
-                donation);
+                donationDto);
         }
 
         //PUT: api/Donation
         [HttpPut]
-        public async Task<IActionResult> UpdateDonation(int id, Donation donation)
+        public async Task<IActionResult> UpdateDonation(int id, UpdateDonationDTO updatedonationDTO)
         {
-            var existingDonation = await _context.Donations.FindAsync(id);
-                if (existingDonation == null)
+            var donation = await _context.Donations.FindAsync(id);
+            if (donation == null)
                 return NotFound();
 
-            existingDonation.BloodType = donation.BloodType;
-            existingDonation.DonationDate = donation.DonationDate;
-            existingDonation.Quantity = donation.Quantity;
+            _mapper.Map(updatedonationDTO, donation);
             await _context.SaveChangesAsync();
-            return Ok(existingDonation);
+            var donationDto = _mapper.Map<UpdateDonationDTO>(donation);
+            return Ok(donationDto);
         }
 
         //DELETE: api/Donation/{id}
@@ -74,106 +81,3 @@ namespace Backend.Controllers
     }
 }
 
-
-//using AutoMapper;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using WebApp.DTO.ImageDTO;
-//using WebApp.DTO.PageDTO;
-//using WebApp.Models;
-
-//[Route("api/[controller]")]
-//[ApiController]
-//public class PagesController : ControllerBase
-//{
-//    private readonly webAppContext _context;
-//    private readonly IMapper _mapper;
-
-//    public PagesController(webAppContext context, IMapper mapper)
-//    {
-//        _context = context;
-//        _mapper = mapper;
-//    }
-
-//    // GET: api/pages
-
-//    [HttpGet]
-//    public async Task<IActionResult> GetPages()
-//    {
-//        var pages = await _context.Pages.ToListAsync();
-
-//        var result = _mapper.Map<List<pageReadDTO>>(pages);
-
-//        return Ok(result);
-//    }
-
-
-//    // GET: api/pages/{id}
-
-//    [HttpGet("{id}")]
-//    public async Task<IActionResult> GetPage(int id)
-//    {
-//        var page = await _context.Pages.FindAsync(id);
-
-//        if (page == null)
-//            return NotFound();
-
-//        var result = _mapper.Map<pageReadDTO>(page);
-
-//        return Ok(result);
-//    }
-
-
-//    // POST: api/pages
-
-//    [HttpPost]
-//    public async Task<IActionResult> CreatePage(PageCreateDTO dto)
-//    {
-//        var page = new Page
-//        {
-//            Title = dto.Title,
-//            Description = dto.Description
-//        };
-
-//        _context.Pages.Add(page);
-//        await _context.SaveChangesAsync();
-
-//        return Ok(page);
-//    }
-
-//    // PUT: api/pages/{id}
-
-//    [HttpPut("{id}")]
-//    public async Task<IActionResult> UpdatePage(int id, PageUpdateDTO dto)
-//    {
-//        var page = await _context.Pages.FindAsync(id);
-
-//        if (page == null)
-//            return NotFound();
-
-//        _mapper.Map(dto, page);
-
-//        await _context.SaveChangesAsync();
-
-//        var result = _mapper.Map<pageReadDTO>(page);
-
-//        return Ok(result);
-//    }
-
-//    // =========================
-//    // DELETE: api/pages/{id}
-//    // =========================
-//    [HttpDelete("{id}")]
-//    public async Task<IActionResult> DeletePage(int id)
-//    {
-//        var page = await _context.Pages.FindAsync(id);
-
-//        if (page == null)
-//            return NotFound();
-
-//        _context.Pages.Remove(page);
-//        await _context.SaveChangesAsync();
-
-//        return Ok(new { message = "Deleted successfully" });
-//    }
-//}

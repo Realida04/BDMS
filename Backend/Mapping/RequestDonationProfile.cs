@@ -10,6 +10,7 @@ namespace Backend.Mapping
         public RequestDonationProfile()
         {
             CreateMap<RequestDonation, ReadRequestDonationDTO>();
+            CreateMap<RequestDonation, UpdateRequestDonationDTO>();
             CreateMap<UpdateRequestDonationDTO, RequestDonation>();
             CreateMap<CreateRequestDonationDTO, RequestDonation>();
         }

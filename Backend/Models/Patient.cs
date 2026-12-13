@@ -10,7 +10,7 @@ namespace Backend.Models;
 public partial class Patient
 {
     [Key]
-    [Column("patientId")]
+    //[Column("patientId")]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int PatientId { get; set; }
 

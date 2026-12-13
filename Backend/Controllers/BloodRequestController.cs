@@ -3,6 +3,7 @@ using Backend.Models;
 using Backend.DTOs.BloodRequestDTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using AutoMapper;
 
 namespace Backend.Controllers
 {
@@ -12,74 +13,63 @@ namespace Backend.Controllers
         public class BloodRequestController : ControllerBase
         {
             private readonly ApplicationDbContext _context;
-            public BloodRequestController(ApplicationDbContext context)
+        private readonly IMapper _mapper;
+            public BloodRequestController(ApplicationDbContext context, IMapper mapper)
             {
                 _context =context;
+            _mapper = mapper;
             }
 
         //GET: api/BloodRequest
         [HttpGet]
         public async Task<IActionResult> GetBloodRequests()
         {
-            var bloodRequests = await _context.BloodRequests
-                .Select(b => new ReadBloodRequestDTO
-                {
-                    BloodRequestId = b.BloodRequestId,
-                    BloodType = b.BloodType,
-                    Quantity = b.Quantity
-                })
-                .ToListAsync();
+            var bloodRequests = await _context.BloodRequests.ToListAsync();
+            var bloodRequestDto = _mapper.Map<List<ReadBloodRequestDTO>>(bloodRequests);
+            return Ok(bloodRequestDto);
 
-            return Ok(bloodRequests);
+                
         }
         //GET : api/BloodRequest/{id}/
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
-            var bloodRequest = await _context.BloodRequests
-                .Where(b => b.BloodRequestId == id)
-                .Select(b => new ReadBloodRequestDTO
-                {
-                    BloodRequestId = b.BloodRequestId,
-                    BloodType = b.BloodType,
-                    Quantity = b.Quantity
-                })
-                .FirstOrDefaultAsync();
-
+            var bloodRequest = await _context.BloodRequests.FirstOrDefaultAsync(b=>b.BloodRequestId== id);
             if (bloodRequest == null)
                 return NotFound();
 
-            return Ok(bloodRequest);
+            var bloodRequestDto = _mapper.Map<ReadBloodRequestDTO>(bloodRequest);
+            return Ok(bloodRequestDto);
+                
         }
 
         //POST: api /BloodRequest
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequests(CreateBloodRequestDTO createBloodRequestDTO)
         {
-            var bloodRequest = new BloodRequest
-            {
-                BloodType = createBloodRequestDTO.BloodType,
-                Quantity = createBloodRequestDTO.Quantity
-            };
+            var bloodRequest = _mapper.Map<BloodRequest>(createBloodRequestDTO);
             _context.BloodRequests.Add(bloodRequest);
             await _context.SaveChangesAsync();
-            return Ok(bloodRequest);
-
+            var bloodRequestDto = _mapper.Map<ReadBloodRequestDTO>(bloodRequest);
+            return CreatedAtAction(
+                nameof(GetBloodRequest),
+                new { id = bloodRequest.BloodRequestId },
+                bloodRequestDto
+                );
         }
 
         //PUT: api/BloodRequest/{id}
         [HttpPut("{id}")]
         public async Task<IActionResult>UpdateBloodRequest(int id, UpdateBloodRequestDTO updateBloodRequestdto)
         {
-            var existingbloodRequest = await _context.BloodRequests.FindAsync(id);
-            if (existingbloodRequest == null)
+            var bloodRequest = await _context.BloodRequests.FindAsync(id);
+            if (bloodRequest == null)
                 return NotFound();
 
-
-            existingbloodRequest.BloodType = updateBloodRequestdto.BloodType;
-            existingbloodRequest.Quantity = updateBloodRequestdto.Quantity;
+            _mapper.Map(updateBloodRequestdto, bloodRequest);
             await _context.SaveChangesAsync();
-            return Ok(existingbloodRequest);
+            var bloodRequestDto = _mapper.Map<UpdateBloodRequestDTO>(bloodRequest);
+            return Ok(bloodRequestDto);
         }
 
         //DELETE: api/BloodRequest/{id}
