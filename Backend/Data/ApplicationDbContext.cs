@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿
 using Backend.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,10 +6,7 @@ namespace Backend.Data;
 
 public partial class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext()
-    {
-    }
-
+    
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -25,13 +21,11 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<Hospital> Hospitals { get; set; }
 
     public virtual DbSet<Patient> Patients { get; set; }
+   public virtual DbSet<User> Users { get; set; }
 
     public virtual DbSet<RequestDonation> RequestDonations { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=sql5110.site4now.net;Initial Catalog=db_ad2026_blooddonormanageme;User Id=db_ad2026_blooddonormanageme_admin;Password=bloodDonor@123;Encrypt=True;TrustServerCertificate=True;");
-
+   
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<BloodRequest>(entity =>
@@ -98,6 +92,34 @@ public partial class ApplicationDbContext : DbContext
             entity.HasOne(d => d.Donation).WithMany(p => p.RequestDonations)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("RequestDonation_Donation_FK");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("User_PK");
+
+            entity.Property(e => e.UserId)
+                .UseIdentityColumn();
+
+            entity.Property(e => e.UserName)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(e => e.PasswordHash)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(e => e.Email)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.HasIndex(e => e.Email)
+                .IsUnique()
+                .HasDatabaseName("User_Email_UQ");
+
+            entity.Property(e => e.Role)
+                .HasMaxLength(50)
+                .IsRequired();
         });
 
         OnModelCreatingPartial(modelBuilder);

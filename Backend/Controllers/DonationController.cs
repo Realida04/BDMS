@@ -3,10 +3,12 @@ using Backend.Data;
 using Backend.DTOs.Donation;
 using Backend.DTOs.DonationDTO;
 using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 namespace Backend.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class DonationController : ControllerBase

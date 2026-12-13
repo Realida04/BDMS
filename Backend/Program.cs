@@ -1,8 +1,16 @@
 using Backend.Data;
 using Backend.Mapping;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using DotNetEnv;
 
+Env.Load();
 var builder = WebApplication.CreateBuilder(args);
+
+
+
 
 // Add services to the container.
 
@@ -10,6 +18,8 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+//AutoMapper
 builder.Services.AddAutoMapper(
     cfg => { },
 typeof(BloodRequestProfile).Assembly,
@@ -17,12 +27,74 @@ typeof(BloodRequestProfile).Assembly,
     typeof(DonorProfile).Assembly,
     typeof(HospitalProfile).Assembly,
     typeof(PatientProfile).Assembly,
-    typeof(RequestDonationProfile).Assembly
+    typeof(RequestDonationProfile).Assembly,
+    typeof(AuthProfile).Assembly
     );
+
+//Db connection
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(
-    builder.Configuration.GetConnectionString("Default Connection")
+    builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+
+
+//Jwt configuration
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+
+var secretKey = jwtSettings["SecretKey"]
+    ?? throw new InvalidOperationException("JWT SecretKey is missing.");
+
+var issuer = jwtSettings["Issuer"]
+    ?? throw new InvalidOperationException("JWT Issuer is missing.");
+
+var audience = jwtSettings["Audience"]
+    ?? throw new InvalidOperationException("JWT Audience is missing.");
+
+var duration = jwtSettings.GetValue<int>("DurationInMinutes");
+
+if (duration <= 0)
+{
+    throw new InvalidOperationException("Invalid JWT duration.");
+}
+
+// Decode Base64 secret key
+var keyBytes = Convert.FromBase64String(secretKey);
+
+var securityKey = new SymmetricSecurityKey(keyBytes);
+
+// Authentication
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme =
+        JwtBearerDefaults.AuthenticationScheme;
+
+    options.DefaultChallengeScheme =
+        JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+
+        ValidIssuer = issuer,
+        ValidAudience = audience,
+
+        IssuerSigningKey = securityKey,
+
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
+
+builder.Services.AddAuthorization();
+
+builder.Configuration.GetConnectionString("DefaultConnection");
+
 var app = builder.Build();
+
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -30,10 +102,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
+
+
+
 
 app.MapControllers();
 

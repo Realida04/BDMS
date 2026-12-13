@@ -4,10 +4,11 @@ using Backend.DTOs.BloodRequestDTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Backend.Controllers
 {
-    
+    [Authorize]
         [Route("api/[controller]")]
         [ApiController]
         public class BloodRequestController : ControllerBase
