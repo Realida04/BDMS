@@ -1,11 +1,8 @@
-import Login from "./login";
-import React from "react";
-import Register from "./Register";
+import AppRouter from "../lib/routes/AppRouter"
 function Home(){
     return(
         <div>
-<Login/>
-<Register/>
+
         </div>
     )
 }
