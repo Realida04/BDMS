@@ -31,6 +31,9 @@ typeof(BloodRequestProfile).Assembly,
     typeof(AuthProfile).Assembly
     );
 
+
+
+
 //Db connection
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("DefaultConnection")
@@ -88,6 +91,16 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+//cors policy
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 builder.Services.AddAuthorization();
 
 builder.Configuration.GetConnectionString("DefaultConnection");
@@ -103,6 +116,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseCors("AllowReactApp");
 app.UseAuthentication();
 app.UseAuthorization();
 
