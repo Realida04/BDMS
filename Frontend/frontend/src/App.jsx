@@ -1,18 +1,14 @@
-
-import './App.css'
-import AppRouter from './lib/routes/AppRouter'
-import Home from './pages/Home'
+import { Link } from "react-router-dom";
+import "./App.css";
+import AppRouter from "./lib/routes/AppRouter";
+import Home from "./pages/PublicPreview/Hero";
 
 function App() {
- 
-
   return (
     <>
-      <AppRouter/>
-      
-
+      <AppRouter />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
