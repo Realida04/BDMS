@@ -1,38 +1,51 @@
-import { Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 
 function NavBar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const scrollToSection = (id) => {
+    if (location.pathname !== "/") {
+      navigate("/", { state: { scrollTo: id } });
+    } else {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
+
   return (
-    <div className="px-4 py-3 shadow-sm bg-red-800 text-white">
-      <div className="flex items-center justify-between ">
-        <h2 className="text-xl  ">Blood Donor Management System</h2>
+    <nav className="fixed top-0 left-0 w-full z-50 bg-white shadow-md">
+      <div className="flex justify-between items-center px-8 py-4">
+<button onClick={() => scrollToSection("home")}>
+ <h1 className="text-xl font-bold text-red-600">
+          Blood Donor System
+        </h1>
+</button>
+       
 
-        <div className="flex items-center gap-6 ">
-          <Link to="/" className=" hover:text-red-600">
+        <div className="flex gap-8">
+          <button onClick={() => scrollToSection("home")}>
             Home
-          </Link>
-          <a href="about" className=" hover:text-red-600">
+          </button>
+
+          <button onClick={() => scrollToSection("about")}>
             About
-          </a>
-          <a href="contact" className="d hover:text-red-600">
+          </button>
+
+          <button onClick={() => scrollToSection("contact")}>
             Contact
-          </a>
+          </button>
 
-          <Link
-            to="/login"
-            className="rounded-lg px-5 py-2  hover:text-red-600"
-          >
-            Login
-          </Link>
-
-          <Link
-            to="/register"
-            className="rounded-lg bg-red-600 px-5 py-2 text-white hover:bg-gray-100 hover:text-black"
-          >
-            Signup
-          </Link>
+          <button onClick={() => navigate("/donor")}>
+            Become a Donor
+          </button>
         </div>
+
       </div>
-    </div>
+    </nav>
   );
 }
+
 export default NavBar;

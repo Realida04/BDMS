@@ -1,201 +1,248 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import axiosInstance from "../lib/api/axiosInstance";
+import { useState } from "react"; import { Link } from "react-router-dom"; import axiosInstance from "../lib/api/axiosInstance";
 
-function Register() {
-    const [loading, setLoading] = useState(false)
-  const [data, setData] = useState({
+function Register() { const [loading, setLoading] = useState(false);
+
+const [data, setData] = useState({ userName: "", email: "", password: "", role: "", });
+
+const handleChange = (e) => { const { name, value } = e.target;
+
+setData((prev) => ({
+  ...prev,
+  [name]: value,
+}));
+
+
+};
+
+const handleClick = async (e) => { e.preventDefault();
+
+if (!data.userName.trim() || !data.email.trim() || !data.password || !data.role) {
+  alert("All the fields are required");
+  return;
+}
+
+try {
+  setLoading(true);
+
+  const response = await axiosInstance.post("/Auth/register", data);
+
+  alert(response.data.message || "Registration successful!");
+
+  setData({
     userName: "",
     email: "",
     password: "",
     role: "",
   });
+} catch (err) {
+  console.log("Something went wrong", err);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const message =
+    err.response?.data?.message ||
+    err.response?.data?.title ||
+    "Registration failed. Please try again.";
 
-  const handleClick = async(e) => {
-    e.preventDefault();
+  alert(message);
+} finally {
+  setLoading(false);
+}
 
-    if (!data.userName || !data.email || !data.password || !data.role) {
-  alert("All the fields are required")
-    } 
 
-    try{
-        setLoading(true);
-        const response = await axiosInstance.post(
-            "/Auth/register",
-            data
-        );
-        alert(response.data.mesage || "Registration successful!")
+};
 
-        setData({
-            userName:"",
-            email:"",
-            password:"",
-            role:"",
-        })
+const inputClass = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition duration-200 hover:border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-100";
 
-    }
-    catch(err){
-        console.log("Somethig went wrong", err)
-        const message =
-        err.response?.data?.message ||
-        err.response?.data?.title ||
-        "Registration failed. Please try again.";
+return ( <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-rose-50 via-white to-orange-50 px-4 py-12 mt-10">
 
-      alert(message);
+  {/* Background Decorations */}
+  <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-red-100/50 blur-3xl" />
+  <div className="absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-orange-100/50 blur-3xl" />
 
-    }
-    finally{
-        setLoading(false);
-    }
-  };
+  <div className="relative z-10 mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-red-100 bg-white shadow-2xl shadow-red-100/50">
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
+    <div className="grid md:grid-cols-2">
 
-      <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      {/* Left Side */}
+      <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-red-600 via-rose-700 to-rose-950 p-12 text-center text-white md:flex">
 
-        {/* Left Side */}
-        <div className="hidden md:flex flex-col justify-center items-center bg-red-700 text-white p-10">
+        {/* Decorative Circles */}
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
+        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full border border-white/10" />
 
-          <div className="text-6xl mb-6">🩸</div>
+        <div className="relative z-10">
 
-          <h1 className="text-3xl font-bold mb-4 text-center">
-            Save Lives, Donate Blood
-          </h1>
+          <div className="mx-auto mb-8 flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/10 text-6xl shadow-xl backdrop-blur-sm">
+            🩸
+          </div>
 
-          <p className="text-red-100 text-center leading-relaxed">
-            Every drop counts. Join our blood donation community
-            and become someone's reason to smile.
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.3em] text-red-200">
+            Join Our Community
           </p>
 
-          <div className="mt-10 border border-red-400 rounded-xl p-5 text-center">
-            <h2 className="text-xl font-semibold mb-2">
+          <h1 className="text-4xl font-extrabold leading-tight">
+            Save Lives,
+            <br />
+            <span className="text-red-200">One Drop at a Time.</span>
+          </h1>
+
+          <p className="mt-6 leading-8 text-red-100">
+            Become part of a community that connects blood donors
+            with people in need. Your kindness can make a
+            life-changing difference.
+          </p>
+
+          <div className="mt-10 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
+            <h2 className="text-xl font-bold">
               Be a Hero Today!
             </h2>
-            <p className="text-sm text-red-100">
-              Your contribution can make a life-changing difference.
-            </p>
-          </div>
-        </div>
 
-        {/* Right Side - Registration Form */}
-        <div className="p-6 sm:p-10">
-
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-800">
-              Create Account
-            </h2>
-
-            <p className="text-gray-500 mt-2">
-              Let's be a member and help the community.
+            <p className="mt-2 text-sm leading-6 text-red-100">
+              Every donor matters. Every contribution brings hope.
             </p>
           </div>
 
-          <form onSubmit={handleClick} className="space-y-5">
-
-            {/* Username */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Username
-              </label>
-
-              <input
-                type="text"
-                placeholder="Enter your username"
-                name="userName"
-                value={data.userName}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Email Address
-              </label>
-
-              <input
-                type="email"
-                placeholder="xyz@gmail.com"
-                name="email"
-                value={data.email}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
-              />
-            </div>
-
-            {/* Password */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Password
-              </label>
-
-              <input
-                type="password"
-                placeholder="Enter your password"
-                name="password"
-                value={data.password}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
-              />
-            </div>
-
-            {/* Role */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Register As
-              </label>
-
-              <select
-                value={data.role}
-                name="role"
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100 text-gray-600"
-              >
-                <option value="">Select Role</option>
-                <option value="Admin">Admin</option>
-                <option value="User">User</option>
-              </select>
-            </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md hover:shadow-lg"
-            >
-              Register Now
-            </button>
-
-          </form>
-
-          {/* Login Link */}
-          <div className="mt-7 text-center text-sm text-gray-600">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="text-red-600 font-semibold hover:text-red-800 transition"
-            >
-              Login here
-            </Link>
-          </div>
-
-          <p className="text-center text-xs text-gray-400 mt-8">
-            © 2026 Blood Donor Management System
+          <p className="mt-10 text-sm font-medium text-red-200">
+            Every Drop Counts. ♥
           </p>
 
         </div>
       </div>
+
+      {/* Right Side - Registration Form */}
+      <div className="px-6 py-10 sm:px-10 md:px-12">
+
+        {/* Header */}
+        <div className="mb-8">
+
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-4 py-2">
+            <span className="h-2 w-2 rounded-full bg-red-500" />
+            <span className="text-xs font-bold tracking-widest text-red-600">
+              GET STARTED
+            </span>
+          </div>
+
+          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+            Create Account<span className="text-red-600">.</span>
+          </h2>
+
+          <p className="mt-3 text-sm leading-6 text-gray-500">
+            Join BDMS today and become part of our lifesaving community.
+          </p>
+
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleClick} className="space-y-5">
+
+          {/* Username */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Username <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="text"
+              placeholder="Enter your username"
+              name="userName"
+              value={data.userName}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Email Address <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="email"
+              placeholder="you@example.com"
+              name="email"
+              value={data.email}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Password <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="password"
+              placeholder="Enter your password"
+              name="password"
+              value={data.password}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Role */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Register As <span className="text-red-500">*</span>
+            </label>
+
+            <select
+              value={data.role}
+              name="role"
+              onChange={handleChange}
+              className={`${inputClass} cursor-pointer`}
+            >
+              <option value="">Select your role</option>
+              <option value="Admin">Admin</option>
+              <option value="User">User</option>
+            </select>
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="group mt-3 flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-800 py-4 font-bold text-white shadow-lg shadow-red-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+          >
+            {loading ? "Creating Account..." : "Create My Account"}
+
+            {!loading && (
+              <span className="transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            )}
+          </button>
+
+        </form>
+
+        {/* Login Link */}
+        <div className="mt-8 border-t border-gray-100 pt-6 text-center">
+
+          <p className="text-sm text-gray-500">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-bold text-red-600 transition hover:text-red-800"
+            >
+              Login here
+            </Link>
+          </p>
+
+        </div>
+
+        {/* Footer */}
+        <p className="mt-8 text-center text-xs text-gray-400">
+          © {new Date().getFullYear()} Blood Donor Management System
+        </p>
+
+      </div>
     </div>
-  );
-}
+  </div>
+</div>
+
+
+); }
 
 export default Register;
