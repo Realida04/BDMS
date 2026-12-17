@@ -39,7 +39,9 @@ className="block text-sm font-semibold text-gray-700"
 
 ); }
 
-function Contact() { const [form, setForm] = useState(initialForm); const [errors, setErrors] = useState({}); const [success, setSuccess] = useState(false);
+function Contact() { const [form, setForm] = useState(initialForm);
+   const [errors, setErrors] = useState({}); 
+   const [success, setSuccess] = useState(false);
 
 const handleChange = (e) => { const { name, value } = e.target;
 
