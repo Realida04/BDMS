@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../lib/api/api";
 function Login() {
   const [loading, setLoading] = useState(false);
@@ -9,6 +9,8 @@ function Login() {
     password: "",
     error: ""
   });
+
+  const navigate = useNavigate()
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -63,7 +65,14 @@ if (!validate()) return;
   throw new Error(result.message || "Invalid email or password");
 }
       localStorage.setItem("token", result.token);
-      window.location.href ="/"
+console.log("role from server:", JSON.stringify(result.user.role));
+     if (result.user.role === "Admin") {
+      navigate("/admin");
+    } else if (result.user.role === "User") {
+      navigate("/patient");
+    } else {
+      navigate("/");
+    }
     } catch (err) {
       console.log(err, "something went wrong");
       setError(err.message)
@@ -151,7 +160,7 @@ if (!validate()) return;
             >
               {loading ? "Logging in..." : "Login"}
             </button>
-            {error.error && <p style={{color:"red"}}>{error.error}</p>}
+           
           </div>
            
           </form>

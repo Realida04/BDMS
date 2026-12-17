@@ -23,7 +23,7 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-orange-50">
-
+<NavBar/>
       <section id="home" className="scroll-mt-20">
         <Hero />
       </section>

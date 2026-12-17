@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
+import { API_BASE_URL } from "../lib/api/api";
 
 function Register() {
   const [loading, setLoading] = useState(false);
-const [error, setError] = useState("")
+  const [error, setError] = useState({});
+  const [serverError, setServerError] = useState("")
+  const [submit, setSubmit] = useState(false);
+   const [successMsg, setSuccessMsg] = useState("");
   const [data, setData] = useState({
     userName: "",
     email: "",
     password: "",
     role: "",
-    error: "",
+   
   });
 
   const handleChange = (e) => {
@@ -21,56 +24,69 @@ const [error, setError] = useState("")
       [name]: value,
     }));
   };
-const validate = ()=>{
-const newError = {}
-if(!data.userName.trim()){
-  newError.userName =  "UserName is Required."
-}
 
-if(!data.password.trim()){
-  newError.password = "Password is required"
-}
-else if(data.password < 8){
-  newError.password ="Password must be at least 8 character"
-}
 
-// if (!data.email.trim()){
-//   newError.email
-// }
-}
-  const handleClick = async (e) => {
+  const handleClick = (e) => {
     e.preventDefault();
-if(!validate()){
-  return("All the field are Required.")
-}
-    setLoading(true)
+    setServerError("");
+    setSuccessMsg("");
+      setSubmit(true);
+    
+  }
+    useEffect(() => {
+    if (!submit) return;
+    setSubmit(false); // reset so the effect doesn't run again
 
-    try {
-      setLoading(true);
+    // Validate
+    const newErrors = {};
+    if (!data.userName.trim()) newErrors.userName = "Username is required";
 
-      const response = await axiosInstance.post("/Auth/register", data);
-
-      alert(response.data.message || "Registration successful!");
-
-      setData({
-        userName: "",
-        email: "",
-        password: "",
-        role: "",
-      });
-    } catch (err) {
-      console.log("Something went wrong", err);
-
-      const message =
-        err.response?.data?.message ||
-        err.response?.data?.title ||
-        "Registration failed. Please try again.";
-
-      alert(message);
-    } finally {
-      setLoading(false);
+    if (!data.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^\S+@\S+\.\S+$/.test(data.email)) {
+      newErrors.email = "Please enter a valid email";
     }
-  };
+
+    if (!data.password) {
+      newErrors.password = "Password is required";
+    } else if (data.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
+    }
+
+    if (!data.role) newErrors.role = "Please select a role";
+
+    setError(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    const registerUser = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_BASE_URL}/Auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        const result = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(result.message || result.title || "Registration failed.");
+        }
+
+        setSuccessMsg("Account created successfully!");
+        setData({ userName: "", email: "", password: "", role: "" });
+        setError({});
+      } catch (err) {
+        setServerError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    registerUser();
+   
+  }, [submit]);
+  
 
   const inputClass =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition duration-200 hover:border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-100";
@@ -146,7 +162,7 @@ if(!validate()){
 
             {/* Form */}
             <form onSubmit={handleClick} className="space-y-5">
-              {/* Username */}
+            
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
                   Username <span className="text-red-500">*</span>
@@ -160,12 +176,13 @@ if(!validate()){
                   onChange={handleChange}
                   className={inputClass}
                 />
+               {error.userName && <p className="mt-1 text-sm text-red-600">{error.userName}</p>}
               </div>
 
               {/* Email */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Email Address <span className="text-red-500">*</span>
+                  Email Address 
                 </label>
 
                 <input
@@ -176,6 +193,7 @@ if(!validate()){
                   onChange={handleChange}
                   className={inputClass}
                 />
+                {error.email && <p className="mt-1 text-sm text-red-600">{error.email}</p>}
               </div>
 
               {/* Password */}
@@ -192,9 +210,9 @@ if(!validate()){
                   onChange={handleChange}
                   className={inputClass}
                 />
+                 {error.password && <p className="mt-1 text-sm text-red-600">{error.password}</p>}
               </div>
 
-              {/* Role */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
                   Register As <span className="text-red-500">*</span>
@@ -207,9 +225,10 @@ if(!validate()){
                   className={`${inputClass} cursor-pointer`}
                 >
                   <option value="">Select your role</option>
-                  <option value="Admin">Admin</option>
-                  <option value="User">User</option>
+                  <option value="Admin">Organization</option>
+                  <option value="User">Patient</option>
                 </select>
+                {error.role && <p className="mt-1 text-sm text-red-600">{error.role}</p>}
               </div>
 
               {/* Submit */}
@@ -226,7 +245,7 @@ if(!validate()){
                   </span>
                 )}
               </button>
-              {error && <p className="text-red">{error}</p>}
+             
             </form>
 
             {/* Login Link */}
