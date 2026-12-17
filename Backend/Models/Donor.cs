@@ -15,16 +15,22 @@ public partial class Donor
 
     [StringLength(255)]
     [Unicode(false)]
-    public string Name { get; set; } = null!;
+    public string Name { get; set; } 
 
     [StringLength(255)]
     [Unicode(false)]
-    public string Email { get; set; } = null!;
+    public string Email { get; set; }
 
     [Column("phoneNumber")]
     [StringLength(25)]
     [Unicode(false)]
     public string PhoneNumber { get; set; } = null!;
+
+    public int Age { get; set; } 
+    public string Address { get; set; } = null!;
+    public string Gender { get; set; } = null!;
+
+
 
     [StringLength(10)]
     [Unicode(false)]

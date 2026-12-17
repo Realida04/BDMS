@@ -35,7 +35,24 @@ namespace Backend.Repositories.Specific
                 .ToListAsync();
         }
 
-        
+
+        public async Task<IEnumerable<Donor>> GetByAgeAsync(int age)
+        {
+            return await _context.Donors.Where(d => d.Age == age)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<Donor>> GetByGenderAsync(string gender)
+        {
+            return await _context.Donors.Where(d => d.Gender == gender)
+                .ToListAsync();
+        }
+            public async Task<IEnumerable<Donor>> GetByAddressAsync(string address)
+        {
+            return await _context.Donors.Where(d => d.Address == address)
+                .ToListAsync();
+        }
     }
 
-}
+    }
+
+
