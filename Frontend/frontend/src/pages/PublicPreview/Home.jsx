@@ -4,6 +4,7 @@ import Contact from "../../components/contact";
 import Footer from "../../components/Footer";
 import About from "./About";
 import Hero from "./Hero";
+import NavBar from "../../components/Navbar";
 
 function Home() {
   const location = useLocation();

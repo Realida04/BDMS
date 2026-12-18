@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../lib/api/api";
+import { API_BASE_URL } from "../../lib/api/api";
+import NavBar from "../../components/Navbar";
 function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -84,6 +85,7 @@ console.log("role from server:", JSON.stringify(result.user.role));
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
+      <NavBar/>
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
         <div className="hidden md:flex flex-col justify-center items-center bg-red-700 text-white p-10">
           <div className="text-6xl mb-6">🩸</div>

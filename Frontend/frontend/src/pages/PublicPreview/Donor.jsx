@@ -1,6 +1,8 @@
 import DonorForm from "../../components/DonorForm";
+import NavBar from "../../components/Navbar";
 
 function Donor() { return ( <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-rose-50 via-white to-orange-50">
+  <NavBar/>
 
   {/* Background decorations */}
   <div className="absolute -right-32 top-20 h-80 w-80 rounded-full bg-red-100/50 blur-3xl" />

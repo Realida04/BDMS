@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_BASE_URL } from "../lib/api/api";
+import { API_BASE_URL } from "../../lib/api/api";
+import NavBar from "../../components/Navbar";
 
 function Register() {
   const [loading, setLoading] = useState(false);
@@ -93,7 +94,7 @@ function Register() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-rose-50 via-white to-orange-50 px-4 py-12 mt-10">
-      {/* Background Decorations */}
+     <NavBar/>
       <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-red-100/50 blur-3xl" />
       <div className="absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-orange-100/50 blur-3xl" />
 
