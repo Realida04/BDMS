@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
     public class HospitalController : Controller
@@ -46,7 +46,7 @@ namespace Backend.Controllers
 
         //POST: api/Hospital
         [HttpPost]
-        
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateHospital(
     CreateHospitalDTO createHospitalDTO)
         {
@@ -67,6 +67,7 @@ namespace Backend.Controllers
 
         //PUT: api/Hospital/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult>UpdateHospital(int id, UpdateHospitalDTO updateHospitalDTO )
         {
             var hospital = await _context.Hospitals.FindAsync(id);
@@ -82,6 +83,7 @@ namespace Backend.Controllers
         }
         //DELETE: api/Hospital/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteHospital(int id)
 
         {

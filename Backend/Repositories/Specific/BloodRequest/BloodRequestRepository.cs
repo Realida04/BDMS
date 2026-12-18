@@ -1,9 +1,4 @@
-﻿//namespace Backend.Repositories.Specific.BloodRequest
-//{
-//    public class BloodRequestRepository
-//    {
-//    }
-//}
+﻿
 
 using Backend.Data;
 using Backend.Models;

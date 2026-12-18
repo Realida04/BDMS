@@ -7,11 +7,13 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 
 
+
 namespace Backend.Controllers
 {
-    [Authorize]
+   
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "User")]
     public class PatientController : ControllerBase
     {
         private readonly ApplicationDbContext _context;

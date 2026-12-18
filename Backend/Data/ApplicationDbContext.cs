@@ -22,6 +22,7 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<Patient> Patients { get; set; }
    public virtual DbSet<User> Users { get; set; }
+   public virtual DbSet<BloodStock> BloodStocks { get; set; }
 
     public virtual DbSet<RequestDonation> RequestDonations { get; set; }
 
@@ -72,6 +73,15 @@ public partial class ApplicationDbContext : DbContext
             entity.Property(e => e.HospitalId).UseIdentityColumn();
         });
 
+        modelBuilder.Entity<BloodStock>(entity =>
+        {
+            
+            entity.HasKey(e => e.BloodStockId)
+                  .HasName("BloodStock_PK");
+
+            entity.Property(e => e.BloodStockId)
+                  .UseIdentityColumn();
+        });
         modelBuilder.Entity<Patient>(entity =>
         {
             entity.HasKey(e => e.PatientId).HasName("Patient_PK");

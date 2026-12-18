@@ -28,6 +28,7 @@ typeof(BloodRequestProfile).Assembly,
     typeof(HospitalProfile).Assembly,
     typeof(PatientProfile).Assembly,
     typeof(RequestDonationProfile).Assembly,
+     typeof(BloodStockProfile).Assembly,
     typeof(AuthProfile).Assembly
     );
 

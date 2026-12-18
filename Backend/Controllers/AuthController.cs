@@ -13,6 +13,7 @@ using System.Text;
 
 namespace Backend.Controllers
 {
+
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
@@ -48,8 +49,11 @@ namespace Backend.Controllers
             var user = _mapper.Map<User>(registerDTO);
 
             // Assign default role from backend
-            user.Role = "User";
-
+            //user.Role = "User";
+            var allowedRoles = new[] { "Admin", "User" };
+            if (string.IsNullOrEmpty(registerDTO.Role) || !allowedRoles.Contains(registerDTO.Role))
+                return BadRequest("Invalid role");
+            user.Role = registerDTO.Role;
             // Hash password
             user.PasswordHash = _hasher.HashPassword(
                 user,
