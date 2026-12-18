@@ -2,16 +2,32 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../lib/api/api";
 import NavBar from "../../components/Navbar";
+
+// Reads the response body whether it is JSON or plain text
+const readBody = async (res) => {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
+const getMessage = (body, fallback) => {
+  if (typeof body === "string" && body) return body;
+  return body?.message || body?.title || fallback;
+};
+
 function Login() {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
   const [data, setData] = useState({
     email: "",
     password: "",
-    error: ""
   });
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,69 +39,71 @@ function Login() {
   };
 
   const validate = () => {
-    const newError = {};
+    const newErrors = {};
+
     if (!data.email.trim()) {
-      newError.email = "Email is required";
+      newErrors.email = "Email is required";
     } else if (!/^\S+@\S+\.\S+$/.test(data.email)) {
-      newError.email = "Enter a valid email address";
-    }
-    if (!data.password) {
-      newError.password = "Password is required";
-    } else if (data.password < 8) {
-      newError.password = "Password must be at least 8 character";
+      newErrors.email = "Enter a valid email address";
     }
 
-     if (!data.email.trim() || !data.password) {
-    newError.error = "All the fields are required";
-  } 
- 
-    setError(newError);
-    return Object.keys(newError).length === 0;
+    if (!data.password) {
+      newErrors.password = "Password is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setServerError("");
 
-if (!validate()) return;
+    if (!validate()) return;
 
-  setLoading(true);
-    
     setLoading(true);
+
     try {
-      const res = await fetch(`${API_BASE_URL}/Auth/login`,{
-        method:  "POST",
-        headers:{"Content-Type" : "application/json"},
-        credentials: "include",
-        body:JSON.stringify(data)
-        
+      const res = await fetch(`${API_BASE_URL}/Auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+        }),
       });
-      const result = await res.json();
+
+      const body = await readBody(res);
 
       if (!res.ok) {
-  throw new Error(result.message || "Invalid email or password");
-}
-      localStorage.setItem("token", result.token);
-console.log("role from server:", JSON.stringify(result.user.role));
-     if (result.user.role === "Admin") {
-      navigate("/admin");
-    } else if (result.user.role === "User") {
-      navigate("/patient");
-    } else {
-      navigate("/");
-    }
+        throw new Error(getMessage(body, "Invalid email or password"));
+      }
+
+      localStorage.setItem("token", body.token);
+      localStorage.setItem("role", body.user.role);
+       localStorage.setItem("userName", body.user.userName);
+      localStorage.setItem("email", body.user.email);
+
+      console.log("role from server:", JSON.stringify(body.user.role));
+
+      if (body.user.role === "Admin") {
+        navigate("/admin");
+      } else if (body.user.role === "User") {
+        navigate("/patient");
+      } else {
+        navigate("/");
+      }
     } catch (err) {
       console.log(err, "something went wrong");
-      setError(err.message)
+      setServerError(err.message);
     } finally {
       setLoading(false);
     }
-    
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
-      <NavBar/>
+      <NavBar />
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
         <div className="hidden md:flex flex-col justify-center items-center bg-red-700 text-white p-10">
           <div className="text-6xl mb-6">🩸</div>
@@ -133,7 +151,9 @@ console.log("role from server:", JSON.stringify(result.user.role));
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
               />
-              {error.email && <p style={{ color: "red" }}>{error.email}</p>}
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             {/* Password */}
@@ -150,21 +170,25 @@ console.log("role from server:", JSON.stringify(result.user.role));
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-100"
               />
-              {error.email && <p style={{ color: "red" }}>{error.password}</p>}
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+              )}
             </div>
-<div> 
-  
-  <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md hover:shadow-lg"
 
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
-           
-          </div>
-           
+            {/* Server error */}
+            {serverError && (
+              <p className="text-sm text-red-600">{serverError}</p>
+            )}
+
+            <div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Logging in..." : "Login"}
+              </button>
+            </div>
           </form>
 
           {/* Register Link */}
@@ -176,7 +200,6 @@ console.log("role from server:", JSON.stringify(result.user.role));
             >
               Register here
             </Link>
-            
           </div>
 
           <p className="text-center text-xs text-gray-400 mt-8">

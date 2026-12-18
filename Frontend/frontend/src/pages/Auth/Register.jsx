@@ -1,20 +1,33 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../lib/api/api";
 import NavBar from "../../components/Navbar";
 
+// Reads the response body whether it is JSON or plain text
+const readBody = async (res) => {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
+const getMessage = (body, fallback) => {
+  if (typeof body === "string" && body) return body;
+  return body?.message || body?.title || fallback;
+};
+
 function Register() {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState({});
-  const [serverError, setServerError] = useState("")
-  const [submit, setSubmit] = useState(false);
-   const [successMsg, setSuccessMsg] = useState("");
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [data, setData] = useState({
     userName: "",
     email: "",
     password: "",
     role: "",
-   
   });
 
   const handleChange = (e) => {
@@ -26,21 +39,12 @@ function Register() {
     }));
   };
 
-
-  const handleClick = (e) => {
-    e.preventDefault();
-    setServerError("");
-    setSuccessMsg("");
-      setSubmit(true);
-    
-  }
-    useEffect(() => {
-    if (!submit) return;
-    setSubmit(false); // reset so the effect doesn't run again
-
-    // Validate
+  const validate = () => {
     const newErrors = {};
-    if (!data.userName.trim()) newErrors.userName = "Username is required";
+
+    if (!data.userName.trim()) {
+      newErrors.userName = "Username is required";
+    }
 
     if (!data.email.trim()) {
       newErrors.email = "Email is required";
@@ -54,47 +58,52 @@ function Register() {
       newErrors.password = "Password must be at least 8 characters";
     }
 
-    if (!data.role) newErrors.role = "Please select a role";
+    if (!data.role) {
+      newErrors.role = "Please select a role";
+    }
 
-    setError(newErrors);
-    if (Object.keys(newErrors).length > 0) return;
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
-    const registerUser = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`${API_BASE_URL}/Auth/register`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setServerError("");
+    setSuccessMsg("");
 
-        const result = await res.json().catch(() => ({}));
+    if (!validate()) return;
 
-        if (!res.ok) {
-          throw new Error(result.message || result.title || "Registration failed.");
-        }
+    setLoading(true);
 
-        setSuccessMsg("Account created successfully!");
-        setData({ userName: "", email: "", password: "", role: "" });
-        setError({});
-      } catch (err) {
-        setServerError(err.message);
-      } finally {
-        setLoading(false);
+    try {
+      const res = await fetch(`${API_BASE_URL}/Auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const body = await readBody(res);
+
+      if (!res.ok) {
+        throw new Error(getMessage(body, "Registration failed."));
       }
-    };
 
-    registerUser();
-   
-  }, [submit]);
-  
+      setSuccessMsg("Account created successfully!");
+      setData({ userName: "", email: "", password: "", role: "" });
+      setErrors({});
+    } catch (err) {
+      setServerError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const inputClass =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition duration-200 hover:border-red-200 focus:border-red-500 focus:ring-4 focus:ring-red-100";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-rose-50 via-white to-orange-50 px-4 py-12 mt-10">
-     <NavBar/>
+      <NavBar />
       <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-red-100/50 blur-3xl" />
       <div className="absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-orange-100/50 blur-3xl" />
 
@@ -162,8 +171,8 @@ function Register() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleClick} className="space-y-5">
-            
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Username */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
                   Username <span className="text-red-500">*</span>
@@ -177,13 +186,15 @@ function Register() {
                   onChange={handleChange}
                   className={inputClass}
                 />
-               {error.userName && <p className="mt-1 text-sm text-red-600">{error.userName}</p>}
+                {errors.userName && (
+                  <p className="mt-1 text-sm text-red-600">{errors.userName}</p>
+                )}
               </div>
 
               {/* Email */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Email Address 
+                  Email Address
                 </label>
 
                 <input
@@ -194,7 +205,9 @@ function Register() {
                   onChange={handleChange}
                   className={inputClass}
                 />
-                {error.email && <p className="mt-1 text-sm text-red-600">{error.email}</p>}
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                )}
               </div>
 
               {/* Password */}
@@ -211,9 +224,12 @@ function Register() {
                   onChange={handleChange}
                   className={inputClass}
                 />
-                 {error.password && <p className="mt-1 text-sm text-red-600">{error.password}</p>}
+                {errors.password && (
+                  <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                )}
               </div>
 
+              {/* Role */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
                   Register As <span className="text-red-500">*</span>
@@ -229,8 +245,18 @@ function Register() {
                   <option value="Admin">Organization</option>
                   <option value="User">Patient</option>
                 </select>
-                {error.role && <p className="mt-1 text-sm text-red-600">{error.role}</p>}
+                {errors.role && (
+                  <p className="mt-1 text-sm text-red-600">{errors.role}</p>
+                )}
               </div>
+
+              {/* Server messages */}
+              {serverError && (
+                <p className="text-sm text-red-600">{serverError}</p>
+              )}
+              {successMsg && (
+                <p className="text-sm text-green-600">{successMsg}</p>
+              )}
 
               {/* Submit */}
               <button
@@ -246,7 +272,6 @@ function Register() {
                   </span>
                 )}
               </button>
-             
             </form>
 
             {/* Login Link */}

@@ -1,10 +1,18 @@
-function PatientDashBoard(){
-    return(
-        <div>
-<h1>
-    Patient Dashboard
-</h1>
-        </div>
-    )
+import AvailableBloodCard from "../../components/AvailableBloodCard";
+import PatientLayout from "./PatientLayout";
+
+function PatientDashboard() {
+  return (
+    <PatientLayout>
+     
+     
+            <AvailableBloodCard/>
+       
+       
+        
+    
+    </PatientLayout>
+  );
 }
-export default PatientDashBoard
+
+export default PatientDashboard;
