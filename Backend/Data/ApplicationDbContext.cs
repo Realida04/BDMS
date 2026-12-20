@@ -25,7 +25,7 @@ public partial class ApplicationDbContext : DbContext
    public virtual DbSet<BloodStock> BloodStocks { get; set; }
 
     public virtual DbSet<RequestDonation> RequestDonations { get; set; }
-
+   
    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

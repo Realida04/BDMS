@@ -10,10 +10,10 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Backend.Controllers
 {
-   
+
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "User")]
+    //[Authorize(Roles = "User")]
     public class PatientController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
