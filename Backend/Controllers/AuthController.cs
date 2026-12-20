@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Backend.Models;
 using Backend.DTOs.UserDTO;
@@ -13,7 +12,6 @@ using System.Text;
 
 namespace Backend.Controllers
 {
-
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
@@ -38,33 +36,23 @@ namespace Backend.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDTO registerDTO)
         {
-            // Check whether email already exists
             var existingUser = await _context.Users
                 .AnyAsync(u => u.Email == registerDTO.Email);
 
             if (existingUser)
                 return BadRequest("Email already exists");
 
-            // Map RegisterDTO to User
-            var user = _mapper.Map<User>(registerDTO);
-
-            // Assign default role from backend
-            //user.Role = "User";
             var allowedRoles = new[] { "Admin", "User" };
             if (string.IsNullOrEmpty(registerDTO.Role) || !allowedRoles.Contains(registerDTO.Role))
                 return BadRequest("Invalid role");
-            user.Role = registerDTO.Role;
-            // Hash password
-            user.PasswordHash = _hasher.HashPassword(
-                user,
-                registerDTO.Password
-            );
 
-            // Save user
+            var user = _mapper.Map<User>(registerDTO);
+            user.Role = registerDTO.Role;
+            user.PasswordHash = _hasher.HashPassword(user, registerDTO.Password);
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            // Map User to ReadUserDTO
             var response = _mapper.Map<ReadUserDTO>(user);
 
             return Ok(new
@@ -78,14 +66,12 @@ namespace Backend.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDTO loginDTO)
         {
-            // Find user by email
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
 
             if (user == null)
                 return Unauthorized("Invalid email or password");
 
-            // Verify password
             var result = _hasher.VerifyHashedPassword(
                 user,
                 user.PasswordHash,
@@ -95,63 +81,54 @@ namespace Backend.Controllers
             if (result == PasswordVerificationResult.Failed)
                 return Unauthorized("Invalid email or password");
 
-            // Update password hash if Identity requires a rehash
             if (result == PasswordVerificationResult.SuccessRehashNeeded)
             {
-                user.PasswordHash = _hasher.HashPassword(
-                    user,
-                    loginDTO.Password
-                );
-
+                user.PasswordHash = _hasher.HashPassword(user, loginDTO.Password);
                 await _context.SaveChangesAsync();
             }
 
-            // Map User to ReadUserDTO
-            var userResponse = _mapper.Map<ReadUserDTO>(user);
+            // For patient accounts (role "User"), find the matching Patient record
+            // so the token can carry its id.
+            int? patientId = null;
+            if (user.Role == "User")
+            {
+                patientId = await _context.Patients
+                    .Where(p => p.Email == user.Email)
+                    .Select(p => (int?)p.PatientId)
+                    .FirstOrDefaultAsync();
+            }
 
-            // Generate JWT token
-            var token = GenerateToken(user);
+            var userResponse = _mapper.Map<ReadUserDTO>(user);
+            var token = GenerateToken(user, patientId);
 
             return Ok(new
             {
                 message = "Login successful",
-                token = token,
+                token,
                 user = userResponse
             });
         }
 
         // GENERATE JWT TOKEN
-        private string GenerateToken(User user)
+        private string GenerateToken(User user, int? patientId)
         {
             var jwtSettings = _configuration.GetSection("JwtSettings");
 
             var secretKey = jwtSettings["SecretKey"]
-                ?? throw new InvalidOperationException(
-                    "JWT SecretKey is missing"
-                );
+                ?? throw new InvalidOperationException("JWT SecretKey is missing");
 
             var issuer = jwtSettings["Issuer"]
-                ?? throw new InvalidOperationException(
-                    "JWT Issuer is missing"
-                );
+                ?? throw new InvalidOperationException("JWT Issuer is missing");
 
             var audience = jwtSettings["Audience"]
-                ?? throw new InvalidOperationException(
-                    "JWT Audience is missing"
-                );
+                ?? throw new InvalidOperationException("JWT Audience is missing");
 
-            var duration = jwtSettings.GetValue<int>(
-                "DurationInMinutes"
-            );
+            var duration = jwtSettings.GetValue<int>("DurationInMinutes");
 
             if (duration <= 0)
-                throw new InvalidOperationException(
-                    "JWT DurationInMinutes must be greater than zero"
-                );
+                throw new InvalidOperationException("JWT DurationInMinutes must be greater than zero");
 
-            // Decode Base64 secret key
             var key = Convert.FromBase64String(secretKey);
-
             var securityKey = new SymmetricSecurityKey(key);
 
             var credentials = new SigningCredentials(
@@ -159,26 +136,18 @@ namespace Backend.Controllers
                 SecurityAlgorithms.HmacSha256
             );
 
-            // User claims
             var claims = new List<Claim>
             {
-                new Claim(
-                    ClaimTypes.NameIdentifier,
-                    user.UserId.ToString()
-                ),
-
-                new Claim(
-                    ClaimTypes.Email,
-                    user.Email
-                ),
-
-                new Claim(
-                    ClaimTypes.Role,
-                    user.Role
-                )
+                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role)
             };
 
-            // Create JWT
+            if (patientId.HasValue)
+            {
+                claims.Add(new Claim("PatientId", patientId.Value.ToString()));
+            }
+
             var token = new JwtSecurityToken(
                 issuer: issuer,
                 audience: audience,
@@ -187,9 +156,7 @@ namespace Backend.Controllers
                 signingCredentials: credentials
             );
 
-            // Return token as string
-            return new JwtSecurityTokenHandler()
-                .WriteToken(token);
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }

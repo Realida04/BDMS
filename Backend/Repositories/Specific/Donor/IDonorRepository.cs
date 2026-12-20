@@ -15,7 +15,9 @@ namespace Backend.Repositories.Specific
         Task<IEnumerable<Donor>> GetByAddressAsync(string address);
         Task<IEnumerable<Donor>> GetByGenderAsync(string gender);
 
-        
+       
+
+
 
     }
 }

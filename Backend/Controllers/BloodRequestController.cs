@@ -31,6 +31,23 @@ namespace Backend.Controllers
 
                 
         }
+
+
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<IActionResult> GetMyRequests()
+        {
+            var patientIdClaim = User.FindFirst("PatientId")?.Value;
+            if (!int.TryParse(patientIdClaim, out var patientId))
+                return NotFound("No patient profile is linked to this account.");
+
+            var requests = await _context.BloodRequests
+                .Where(r => r.PatientId == patientId)
+                .OrderByDescending(r => r.RequestDate)
+                .ToListAsync();
+
+            return Ok(_mapper.Map<List<ReadBloodRequestDTO>>(requests));
+        }
         //GET : api/BloodRequest/{id}/
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
@@ -46,17 +63,24 @@ namespace Backend.Controllers
 
         //POST: api /BloodRequest
         [HttpPost]
-        public async Task<IActionResult> CreateBloodRequests(CreateBloodRequestDTO createBloodRequestDTO)
+        [Authorize]
+        public async Task<IActionResult> CreateBloodRequest(CreateBloodRequestDTO createBloodRequestDTO)
         {
+            var patientIdClaim = User.FindFirst("PatientId")?.Value;
+            if (!int.TryParse(patientIdClaim, out var patientId))
+                return BadRequest("No patient profile is linked to this account. Log out, log in again, and try once more.");
+
             var bloodRequest = _mapper.Map<BloodRequest>(createBloodRequestDTO);
+
+            // Set by the server, never trusted from the browser
+            bloodRequest.PatientId = patientId;
+            bloodRequest.RequestStatus = "Pending";
+            bloodRequest.RequestDate ??= DateOnly.FromDateTime(DateTime.Today);
+
             _context.BloodRequests.Add(bloodRequest);
             await _context.SaveChangesAsync();
-            var bloodRequestDto = _mapper.Map<ReadBloodRequestDTO>(bloodRequest);
-            return CreatedAtAction(
-                nameof(GetBloodRequest),
-                new { id = bloodRequest.BloodRequestId },
-                bloodRequestDto
-                );
+
+            return Ok(_mapper.Map<ReadBloodRequestDTO>(bloodRequest));
         }
 
         //PUT: api/BloodRequest/{id}

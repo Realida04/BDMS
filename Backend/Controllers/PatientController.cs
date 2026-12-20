@@ -1,67 +1,82 @@
-﻿using Backend.Data;
-using Backend.Models;
+﻿using AutoMapper;
+using Backend.Data;
 using Backend.DTOs.PatientDTO;
+using Backend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
-
-
 
 namespace Backend.Controllers
 {
-
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles = "User")]
+    [Authorize]
     public class PatientController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
-            public PatientController(ApplicationDbContext context, IMapper mapper)
+
+        public PatientController(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;
         }
 
-        //GET: api/patient
-        [HttpGet]
-        public async Task<IActionResult> GetPatient()
+        // GET: api/Patient/me  (logged-in patient's own profile)
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMyProfile()
         {
-            var patient = await _context.Patients.ToListAsync();
-            var patientDto = _mapper.Map<List<ReadPatientDTO>>(patient);
-            return Ok(patientDto);
-                
+            var patientIdClaim = User.FindFirst("PatientId")?.Value;
+            if (!int.TryParse(patientIdClaim, out var patientId))
+                return NotFound("No patient profile is linked to this account.");
+
+            var patient = await _context.Patients
+                .FirstOrDefaultAsync(p => p.PatientId == patientId);
+
+            if (patient == null)
+                return NotFound("Patient profile not found.");
+
+            return Ok(_mapper.Map<ReadPatientDTO>(patient));
         }
 
-        //GET: api/patient/{id}
-        [HttpGet("{id}")]
-        public async Task<IActionResult>Getpatient(int id)
+        // GET: api/Patient  (admin)
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetPatients()
         {
-            var patient = await _context.Patients.FirstOrDefaultAsync(p => p.PatientId== id);
+            var patients = await _context.Patients.ToListAsync();
+            return Ok(_mapper.Map<List<ReadPatientDTO>>(patients));
+        }
+
+        // GET: api/Patient/{id}  (admin)
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetPatientById(int id)
+        {
+            var patient = await _context.Patients
+                .FirstOrDefaultAsync(p => p.PatientId == id);
 
             if (patient == null)
                 return NotFound();
-            var patientDto = _mapper.Map<ReadPatientDTO>(patient);
-            return Ok(patientDto);
 
-                
+            return Ok(_mapper.Map<ReadPatientDTO>(patient));
         }
 
-        //POST: api/patient
+        // POST: api/Patient
         [HttpPost]
-        public async Task<IActionResult> CreatePatients(CreatePatientDTO createPatientDTO)
+        public async Task<IActionResult> CreatePatient(CreatePatientDTO createPatientDTO)
         {
             var patient = _mapper.Map<Patient>(createPatientDTO);
             _context.Patients.Add(patient);
             await _context.SaveChangesAsync();
+
             var patientDto = _mapper.Map<ReadPatientDTO>(patient);
-            
-            return CreatedAtAction(nameof(Getpatient), new { id = patient.PatientId }, patientDto);
+            return CreatedAtAction(nameof(GetPatientById), new { id = patient.PatientId }, patientDto);
         }
 
-        //PUT: api/patient/{id}
-        [HttpPut("{id}")]
+        // PUT: api/Patient/{id}  (admin)
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdatePatient(int id, UpdatePatientDTO updatePatientDTO)
         {
             var patient = await _context.Patients.FindAsync(id);
@@ -70,14 +85,14 @@ namespace Backend.Controllers
 
             _mapper.Map(updatePatientDTO, patient);
             await _context.SaveChangesAsync();
-            var patientDto = _mapper.Map<UpdatePatientDTO>(patient);
-            return Ok(patientDto);
 
+            return Ok(_mapper.Map<ReadPatientDTO>(patient));
         }
 
-        //DELETE: api/patient/{id}
-        [HttpDelete("{id}")]
-        public async Task<IActionResult>DeletePatient(int id)
+        // DELETE: api/Patient/{id}  (admin)
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeletePatient(int id)
         {
             var existingPatient = await _context.Patients.FindAsync(id);
             if (existingPatient == null)
@@ -86,7 +101,6 @@ namespace Backend.Controllers
             _context.Patients.Remove(existingPatient);
             await _context.SaveChangesAsync();
             return NoContent();
-
         }
     }
 }

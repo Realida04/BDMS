@@ -104,6 +104,15 @@ builder.Services.AddCors(options =>
     });
 });
 builder.Services.AddAuthorization();
+builder.Services.AddHttpClient("anthropic", client =>
+{
+    client.BaseAddress = new Uri("https://api.anthropic.com/");
+    client.DefaultRequestHeaders.Add("x-api-key", builder.Configuration["Anthropic:ApiKey"]);
+    client.DefaultRequestHeaders.Add("anthropic-version", "2023-06-01");
+});
+
+builder.Services.AddScoped<Backend.Services.AiTextService>();
+builder.Services.AddScoped<Backend.Services.AiTextService>();
 
 builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -120,6 +129,7 @@ if (app.Environment.IsDevelopment())
 else{
     app.UseHttpsRedirection();
 }
+
 app.UseRouting();
 app.UseCors("AllowReactApp");
 app.UseAuthentication();

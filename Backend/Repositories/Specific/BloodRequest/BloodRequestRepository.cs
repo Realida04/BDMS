@@ -45,6 +45,42 @@ namespace Backend.Repositories.Specific
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<BloodRequest>>
+            GetByNameAsync(string name)
+        {
+            return await _context.BloodRequests
+                .Where(b => b.Name == name)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<BloodRequest>>
+            GetByAgeAsync(int age)
+        {
+            return await _context.BloodRequests
+                .Where(b => b.Age == age)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<BloodRequest>>
+            GetByUrgencyAsync(string urgency)
+        {
+            return await _context.BloodRequests
+                .Where(b => b.Urgency == urgency)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<BloodRequest>>
+            GetByPhoneAsync(string phone)
+        {
+            return await _context.BloodRequests
+                .Where(b => b.Phone == phone)
+                .ToListAsync();
+        }
+
+
+
+
+
+
+
+
         // Get complete request details
         public async Task<BloodRequest?>
             GetRequestDetailsAsync(int id)
