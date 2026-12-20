@@ -25,7 +25,7 @@ function PatientNavBar({ onMenuClick }) {
         <h2 className="text-lg font-bold text-red-600">BDMS</h2>
       </div>
 
-      <p className="text-sm text-gray-700">
+      <p className="font-bold  text-gray-700 hover:cursor-pointer ">
         {getGreeting()}, {userName}
       </p>
     </header>

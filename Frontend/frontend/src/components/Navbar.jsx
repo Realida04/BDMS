@@ -26,20 +26,28 @@ function NavBar() {
        
 
         <div className="flex gap-8">
-          <button onClick={() => scrollToSection("home")}>
+          <button onClick={() => scrollToSection("home")} className="font-bold hover:text-gray-500">
             Home
           </button>
 
-          <button onClick={() => scrollToSection("about")}>
+          <button onClick={() => scrollToSection("about")} className="font-bold hover:text-gray-500">
             About
           </button>
 
-          <button onClick={() => scrollToSection("contact")}>
+          <button onClick={() => scrollToSection("contact")} className="font-bold hover:text-gray-500">
             Contact
           </button>
 
-          <button onClick={() => navigate("/donor")}>
+          <button onClick={() => navigate("/donor")} className="font-bold hover:text-gray-500">
             Become a Donor
+          </button>
+
+          <button onClick={()=>navigate("/login")}className="font-bold hover:text-gray-500">
+            Login
+          </button>
+          <button onClick={()=>navigate("/register")} 
+            className="flex items-center justify-center gap-3 rounded-xl border-2 border-red-200 bg-white px-4 py-2 font-bold text-red-600 transition duration-300 hover:-translate-y-1 hover:border-red-500 hover:bg-red-50">
+            Sign up
           </button>
         </div>
 

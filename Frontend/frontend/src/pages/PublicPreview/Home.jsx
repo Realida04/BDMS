@@ -33,9 +33,9 @@ function Home() {
         <About />
       </section>
 
-      <section id="contact" className="scroll-mt-20">
+      {/* <section id="contact" className="scroll-mt-20">
         <Contact />
-      </section>
+      </section> */}
 
       <Footer />
     </div>

@@ -82,7 +82,9 @@ function Login() {
       localStorage.setItem("token", body.token);
       localStorage.setItem("role", body.user.role);
        localStorage.setItem("userName", body.user.userName);
+      //  localStorage.setItem("Admin", body.Admin.Admin);
       localStorage.setItem("email", body.user.email);
+      console.log("login response:", body);
 
       console.log("role from server:", JSON.stringify(body.user.role));
 

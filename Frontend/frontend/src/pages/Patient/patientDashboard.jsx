@@ -4,13 +4,7 @@ import PatientLayout from "./PatientLayout";
 function PatientDashboard() {
   return (
     <PatientLayout>
-     
-     
             <AvailableBloodCard/>
-       
-       
-        
-    
     </PatientLayout>
   );
 }
