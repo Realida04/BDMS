@@ -1,8 +1,12 @@
+
 import { NavLink, useNavigate } from "react-router-dom";
 
 const links = [
   { to: "/patient", label: "Dashboard", end: true },
-  { to: "/patientDashboard/records", label: "My records" },
+  {to:"/patient/RequestBlood", label:"Request Blood"},
+  {to:"/patient/MyRequest" , label:"My Request"},
+  {to:"/patient/MyProfile", label:"My Profile"},
+  
 ];
 
 function PatientSidebar({ open }) {
@@ -18,11 +22,11 @@ function PatientSidebar({ open }) {
 
   return (
     <aside
-      className={`fixed left-0 top-16 flex h-[calc(100vh-4rem)] w-56 flex-col border-r border-gray-200 bg-white p-4 transition-transform duration-300 ${
+      className={`fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-56 flex-col border-r border-gray-200 bg-white p-4 transition-transform duration-300 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      <nav className="flex-1 space-y-1">
+      <nav className="flex-1 space-y-2">
         {links.map((link) => (
           <NavLink
             key={link.to}
@@ -40,6 +44,13 @@ function PatientSidebar({ open }) {
           </NavLink>
         ))}
       </nav>
+
+      <button
+        onClick={() => navigate("/patient/settings")}
+        className="mb-2 rounded-lg px-4 py-3 text-left text-sm font-semibold text-gray-700 hover:bg-gray-100"
+      >
+        Settings
+      </button>
 
       <button
         onClick={handleLogout}

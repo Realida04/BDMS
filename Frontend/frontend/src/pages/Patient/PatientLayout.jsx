@@ -1,23 +1,31 @@
 import { useState } from "react";
-import PatientNavBar from "./patientNavBar";
+import { Outlet } from "react-router-dom";
 import PatientSidebar from "./PatientSideBar";
+import PatientNavBar from "./patientNavBar";
 
-
-function PatientLayout({ children }) {
+function PatientLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PatientNavBar onMenuClick={() => setSidebarOpen((prev) => !prev)} />
+
+      {/* Header */}
+      <PatientNavBar
+        onMenuClick={() => setSidebarOpen((prev) => !prev)}
+      />
+
+      {/* Sidebar */}
       <PatientSidebar open={sidebarOpen} />
 
+      {/* Main Content */}
       <main
-        className={`p-8 pt-24 transition-all duration-300 ${
+        className={`min-h-screen pt-24 p-6 transition-all duration-300 ${
           sidebarOpen ? "ml-56" : "ml-0"
         }`}
       >
-        {children}
+        <Outlet />
       </main>
+
     </div>
   );
 }

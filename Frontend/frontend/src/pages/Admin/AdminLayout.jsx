@@ -1,11 +1,17 @@
 import AdminSidebar from "./AdminSidebar";
-import AdminNavBar from "./AdminNavBar"
-import { Children, useState } from "react";
-function AdminLayout({children}){
-     const [sidebarOpen, setSidebarOpen] = useState(true);
-    return(
-        <div className="min-h-screen bg-gray-50">
-      <AdminNavBar onMenuClick={() => setSidebarOpen((prev) => !prev)} />
+import AdminNavBar from "./AdminNavBar";
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
+
+function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminNavBar
+        onMenuClick={() => setSidebarOpen((prev) => !prev)}
+      />
+
       <AdminSidebar open={sidebarOpen} />
 
       <main
@@ -13,9 +19,10 @@ function AdminLayout({children}){
           sidebarOpen ? "ml-56" : "ml-0"
         }`}
       >
-        {children}
+        <Outlet />
       </main>
     </div>
-    )
+  );
 }
-export default AdminLayout
+
+export default AdminLayout;

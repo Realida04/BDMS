@@ -1,41 +1,38 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
+import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../lib/api/api";
-import { useState } from "react";
 
-const bloodGroup = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-function getStatus (units){
-    if(units === 0 ){
-        return {label: "Out of Stock", text:"text-gray-500", dot:"bg-gray-400" };
-
-    }
-
-    if(units > 5){
-        return {label: "Low Stock",text:"text-amber-600", dot:"bg-amber-500"}
-    }
-    else{
-        return {label:"Available", text:"text-emerald-500", dot:"bg-emerald-300"}
-    }
+function getStatus(units) {
+  if (units === 0) {
+    return { label: "Out of Stock", text: "text-gray-500", dot: "bg-gray-400" };
+  }
+  if (units <= 5) {
+    return { label: "Low Stock", text: "text-amber-600", dot: "bg-amber-500" };
+  }
+  return { label: "Available", text: "text-emerald-600", dot: "bg-emerald-500" };
 }
 
-const status = getStatus()
 function AvailableBloodCard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [bloodStock, setBloodStock] = useState([]);
+const navigate = useNavigate()
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/BloodStock`);
         if (!response.ok) {
-          throw new Error("Failed to fetch blood Stock");
+          throw new Error("Failed to fetch blood stock");
         }
 
         const result = await response.json();
         setBloodStock(Array.isArray(result) ? result : []);
-        console.log(result);
       } catch (err) {
-        console.log("Error Fetching data", err);
+        console.log("Error fetching data", err);
+        setError("Could not load blood stock. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -43,78 +40,75 @@ function AvailableBloodCard() {
 
     fetchData();
   }, []);
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
 
-  const handleClick = () => {
-    console.log("the button is clicked");
-  };
+  if (loading) return <p className="p-10 text-gray-500">Loading...</p>;
+  if (error) return <p className="p-10 text-red-600">{error}</p>;
+
+  // Add up the quantities for each blood group
+  const totals = {};
+  for (const item of bloodStock) {
+    const key = String(item.bloodGroup ?? "").trim().toUpperCase();
+    totals[key] = (totals[key] ?? 0) + Number(item.quantity ?? 0);
+  }
+
+  // Always show all eight groups, using 0 for any group with no stock
+  const stockCards = BLOOD_GROUPS.map((group) => ({
+    group,
+    units: totals[group] ?? 0,
+  }));
+
+  const handleClick = (group, units) => {
+  navigate("/patient/RequestBlood", {
+    state: { bloodGroup: group, availableUnits: units },
+  });
+};
+
   return (
-    
-<div className="min-h-screen w-full bg-red-50 p-6 md:p-10">
-
-  {/* Page Header */}
-  <div className="mb-8">
-    <h1 className="text-3xl font-bold text-gray-800">
-      Available Blood Stock
-    </h1>
-    <p className="mt-2 text-gray-500">
-      Check available blood groups and request blood when needed.
-    </p>
-  </div>
-
-  {/* Blood Stock Cards */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-
-    {bloodStock.map((item, index) => (
-      <div
-        key={index}
-        className="bg-white rounded-2xl shadow-md border border-red-100
-        p-6 hover:shadow-xl hover:-translate-y-1
-        transition-all duration-300"
-      >
-
-        {/* Blood Group and Status */}
-        <div className="flex justify-between items-center mb-6">
-
-          <h2 className="text-4xl font-extrabold text-red-600">
-            {item.bloodGroup}
-          </h2>
-
-          <span className={`flex items-center gap-2 text-xs font-semibold
-            px-3 py-2 rounded-full ${status.text}`}>
-            <span className={`h-2 w-2 rounded-full ${status.dot}`} />
-            {status.label}
-          </span>
-
-        </div>
-
-        {/* Quantity */}
-        <div className="mb-6">
-          <p className="text-sm text-gray-500 mb-1">
-            Available Units
-          </p>
-
-          <p className="text-3xl font-bold text-gray-800">
-            {item.quantity}
-          </p>
-        </div>
-
-        <button
-          className="w-full bg-red-600 hover:bg-red-700
-          text-white font-semibold py-3 rounded-lg
-          transition duration-300 shadow-sm"
-          onClick={() => handleClick(item)}
-        >
-          Request Blood
-        </button>
-
+    <div >
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-800">Available Blood Stock</h1>
+        <p className="mt-2 text-gray-500">
+          Check available blood groups and request blood when needed.
+        </p>
       </div>
-    ))}
 
-  </div>
-</div>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {stockCards.map(({ group, units }) => {
+          const status = getStatus(units);
 
+          return (
+            <div
+              key={group}
+              className="rounded-2xl border border-red-100 bg-white p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-4xl font-extrabold text-red-600">{group}</h2>
+
+                <span
+                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold ${status.text}`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${status.dot}`} />
+                  {status.label}
+                </span>
+              </div>
+
+              <div className="mb-6">
+                <p className="mb-1 text-sm text-gray-500">Available Units</p>
+                <p className="text-3xl font-bold text-gray-800">{units}</p>
+              </div>
+
+              <button
+                onClick={()=>handleClick(group, units)}
+                className="w-full rounded-lg bg-red-600 py-3 font-semibold text-white shadow-sm transition duration-300 hover:bg-red-700"
+              >
+                Request Blood
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
+
 export default AvailableBloodCard;

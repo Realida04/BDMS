@@ -2,7 +2,14 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 const links = [
   { to: "/admin", label: "Dashboard", end: true },
-  { to: "/adminDashboard/records", label: "My records" },
+  { to: "/admin/donors", label: "Donors" },
+  // { to: "/admin/receivedList", label: "Blood Request" },
+    { to: "/admin/bloodRequestManagement", label: "Blood Request Management" },
+   { to: "/admin/receiverManagement", label: "Receiver Management" },
+   { to: "/admin/reports", label: "Reports" },
+
+     
+  
 ];
 
 function AdminSidebar({ open }) {

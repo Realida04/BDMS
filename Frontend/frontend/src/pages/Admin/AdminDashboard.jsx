@@ -1,14 +1,9 @@
-import AdminLayout from "./AdminLayout"
-import Dashboard from "./Dashboard"
+import Dashboard from "./Dashboard";
 
-
-function AdminDashBoard(){
-    return(
-  
-        <AdminLayout>
-            <Dashboard/>
-        </AdminLayout>
-
-    )
+function AdminDashboard() {
+  return (
+    <Dashboard />
+  );
 }
-export default AdminDashBoard
+
+export default AdminDashboard;
