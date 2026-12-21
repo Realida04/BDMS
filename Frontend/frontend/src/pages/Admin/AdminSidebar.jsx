@@ -6,6 +6,8 @@ const links = [
   // { to: "/admin/receivedList", label: "Blood Request" },
     { to: "/admin/bloodRequestManagement", label: "Blood Request Management" },
    { to: "/admin/receiverManagement", label: "Receiver Management" },
+   { to: "/admin/receiverManagement", label: "Receiver Management" },
+   { to: "/admin/bloodCampaign", label: "Blood campaign" },
    { to: "/admin/reports", label: "Reports" },
 
      

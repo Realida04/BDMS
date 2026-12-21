@@ -5,6 +5,7 @@ import Footer from "../../components/Footer";
 import About from "./About";
 import Hero from "./Hero";
 import NavBar from "../../components/Navbar";
+import PatientCampaigns from "./campaigns";
 
 function Home() {
   const location = useLocation();
@@ -33,8 +34,8 @@ function Home() {
         <About />
       </section>
 
-      {/* <section id="contact" className="scroll-mt-20">
-        <Contact />
+      {/* <section id="campaign" className="scroll-mt-20">
+        <PatientCampaigns/>
       </section> */}
 
       <Footer />

@@ -5,6 +5,7 @@ const links = [
   { to: "/patient", label: "Dashboard", end: true },
   {to:"/patient/RequestBlood", label:"Request Blood"},
   {to:"/patient/MyRequest" , label:"My Request"},
+  // {to:"/patient/patientcampaign", label:"Campaigns"},
   {to:"/patient/MyProfile", label:"My Profile"},
   
 ];
@@ -22,7 +23,7 @@ function PatientSidebar({ open }) {
 
   return (
     <aside
-      className={`fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-56 flex-col border-r border-gray-200 bg-white p-4 transition-transform duration-300 ${
+      className={`fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-56 flex-col border-r border-gray-300 rounded bg-white p-4 transition-transform duration-300 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >

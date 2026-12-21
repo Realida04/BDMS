@@ -20,6 +20,8 @@ import ReceiverManagement from "../../pages/Admin/ReceiverManagement";
 import NotificationBell from "../../pages/Admin/NotificationBell";
 import { Settings } from "lucide-react";
 import Reports from "../../pages/Admin/Reports";
+import BloodCampaignTracker from "../../pages/Admin/BloodCampaign";
+import PatientCampaigns from "../../pages/Patient/PatientCampaign";
 const AppRouter = () => {
   return (
     <Routes>
@@ -29,6 +31,7 @@ const AppRouter = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/donor" element={<Donor />} />
       <Route path="/patient" element={<PatientDashboard />} />
+     
 
       {/* Admin Routes */}
       <Route path="/admin" element={<AdminLayout />}>
@@ -38,6 +41,7 @@ const AppRouter = () => {
         <Route path="receivedList" element={<ReceivedList />} />
         <Route path="bloodRequestManagement" element={<BloodRequestsManagement/>}/>
         <Route path="receiverManagement" element={<ReceiverManagement/>} />
+           <Route path="BloodCampaign" element={<BloodCampaignTracker/>}/>
         <Route path="Reports" element={<Reports/>}/>
       </Route>
 
@@ -46,6 +50,8 @@ const AppRouter = () => {
       <Route path="MyProfile" element={<MyProfile/>}/>
       <Route path="MyRequest" element={<MyRequest/>}/>
       <Route path="RequestBlood" element={<RequestBlood/>}/>
+      <Route path="PatientCampaign" element={<PatientCampaigns/>}/>
+   
       
 
 

@@ -34,9 +34,9 @@ function NavBar() {
             About
           </button>
 
-          <button onClick={() => scrollToSection("contact")} className="font-bold hover:text-gray-500">
-            Contact
-          </button>
+          {/* <button onClick={() => scrollToSection("PatientCampaigns")} className="font-bold hover:text-gray-500">
+          Campaigns
+          </button> */}
 
           <button onClick={() => navigate("/donor")} className="font-bold hover:text-gray-500">
             Become a Donor
